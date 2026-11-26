@@ -2,7 +2,7 @@
 
 Página pessoal (o portfólio do buraco negro). O conteúdo e o desenho são do Ares; a hospedagem é o GitHub Pages da conta `tdda1`.
 
-- **No ar:** https://tdda1.github.io/thiago-alves-lp/ (até o domínio próprio ser configurado)
+- **No ar:** https://talos.opus.services (desde 26/11/2026, HTTPS obrigatório; o endereço antigo https://tdda1.github.io/thiago-alves-lp/ redireciona para ele)
 - **Repositório:** https://github.com/tdda1/thiago-alves-lp
 
 ## Como está organizado
@@ -22,7 +22,11 @@ Página pessoal (o portfólio do buraco negro). O conteúdo e o desenho são do 
 
 Para ver antes de subir: `node montar.mjs && python3 -m http.server 8080 -d site` e abra http://localhost:8080.
 
-## Domínio próprio (quando for configurar)
+## Domínio
+
+Configurado: **talos.opus.services**. Na GoDaddy (zona opus.services): CNAME `talos` → `tdda1.github.io` e TXT `_github-pages-challenge-tdda1` (verificação do opus.services na conta tdda1); no repositório: domínio em Settings → Pages e variável `URL_PUBLICA=https://talos.opus.services/`. Detalhes em `DNS-GODADDY.txt`. **Nunca importe arquivo de zona no opus.services**: derrubaria o aurea.opus.services.
+
+### Para outro domínio (referência)
 
 1. **No registrador (ex.: GoDaddy), DNS do domínio:**
    - raiz (`@`): quatro registros **A** → `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`;
