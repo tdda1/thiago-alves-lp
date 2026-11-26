@@ -1,0 +1,39 @@
+DNS NA GODADDY — talos.opus.services → LP no GitHub Pages
+(26/11/2026)
+
+1) O REGISTRO QUE PÕE A LP NO AR (obrigatório)
+
+   GoDaddy → Meus produtos → opus.services → DNS → Adicionar novo registro
+
+      Tipo:   CNAME
+      Nome:   talos
+      Valor:  tdda1.github.io
+      TTL:    1 hora (o padrão)
+
+   Cadastre À MÃO. NÃO use "Importar arquivo de zona" no opus.services:
+   a importação pode substituir a zona inteira e derrubar o aurea.opus.services
+   (a Aurea em produção) e o _railway-verify.aurea.
+
+2) VERIFICAÇÃO DO DOMÍNIO NO GITHUB (recomendado: impede que outra conta do
+   GitHub use um subdomínio do opus.services)
+
+   a) Abra https://github.com/settings/pages → "Add a domain" → digite opus.services → "Add domain".
+   b) O GitHub mostra um registro TXT. Cadastre na GoDaddy:
+
+      Tipo:   TXT
+      Nome:   _github-pages-challenge-tdda1
+      Valor:  (o código que o GitHub mostrar)
+      TTL:    1 hora
+
+   c) Volte ao GitHub e clique em "Verify". Pode levar alguns minutos.
+
+3) DEPOIS DE CADASTRAR O CNAME, avise o Apolo. Ele:
+   - liga o domínio talos.opus.services no repositório;
+   - troca a URL pública da página (link canônico e prévia para redes);
+   - liga o HTTPS obrigatório quando o certificado sair (alguns minutos);
+   - confere a página no ar.
+
+   Até lá o endereço provisório continua valendo: https://tdda1.github.io/thiago-alves-lp/
+
+Para conferir no Terminal se o registro já propagou:
+   dig +short talos.opus.services        → deve mostrar tdda1.github.io.
