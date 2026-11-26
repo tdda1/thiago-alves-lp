@@ -39,12 +39,21 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
 .sat::before{content:""; width:6px; height:6px; border-radius:50%; background:var(--laranja); box-shadow:0 0 12px var(--laranja)}
 
 /* chrome */
-.topo{position:fixed; z-index:20; top:0; left:0; right:0; background:linear-gradient(rgba(4,4,5,.94) 0%, rgba(4,4,5,.7) 55%, rgba(4,4,5,0) 100%); padding-bottom:30px !important; display:flex; justify-content:space-between; align-items:center; gap:16px;
+.topo{position:fixed; z-index:20; top:0; left:0; right:0; background:linear-gradient(rgba(4,4,5,.94) 0%, rgba(4,4,5,.7) 55%, rgba(4,4,5,0) 100%); padding-bottom:30px !important; display:flex; justify-content:space-between; align-items:flex-start; gap:16px;
   padding-top:calc(22px + env(safe-area-inset-top, 0px)); padding-bottom:12px;
   padding-left:max(24px, env(safe-area-inset-left, 0px)); padding-right:max(24px, env(safe-area-inset-right, 0px)); pointer-events:none}
 .topo > *{pointer-events:auto}
 .marca{font-family:var(--largo); font-weight:300; font-size:13px; letter-spacing:.12em; text-transform:uppercase; text-decoration:none; color:var(--texto)}
 .marca span{color:var(--laranja)}
+.leve{font-family:var(--corpo); font-size:10.5px; font-weight:700; letter-spacing:.24em; text-transform:uppercase; color:var(--apagado); background:none; border:0; padding:2px 0; cursor:pointer; text-shadow:0 0 3px #000, 0 0 10px #000}
+.leve:hover,.leve[aria-pressed="true"],.leve.chama{color:var(--ouro)}
+.leve.chama{text-shadow:0 0 12px rgba(244,217,168,.7)}
+.falar{position:fixed; z-index:21; right:max(24px, env(safe-area-inset-right, 0px)); bottom:calc(96px + env(safe-area-inset-bottom, 0px)); font-family:var(--largo); font-weight:300; font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:var(--texto); text-decoration:none; padding:10px 16px; border-radius:999px; background:rgba(5,5,6,.55); box-shadow:0 0 0 1px rgba(244,217,168,.35); transition:box-shadow .3s, color .3s, opacity .4s}
+.falar:hover{color:var(--ouro); box-shadow:0 0 0 1px rgba(244,217,168,.7), 0 0 20px rgba(244,217,168,.2)}
+.falar.fim{opacity:0; pointer-events:none}
+@media (max-width:899px){ .falar{bottom:calc(18px + env(safe-area-inset-bottom, 0px)); right:16px} }
+.aviso-lento{position:fixed; z-index:22; left:50%; transform:translateX(-50%); bottom:calc(20px + env(safe-area-inset-bottom, 0px)); margin:0; font-size:12px; color:var(--bege); background:rgba(5,5,6,.85); padding:10px 16px; border-radius:999px; box-shadow:0 0 0 1px var(--fio); display:flex; gap:10px; align-items:center}
+.aviso-lento button{font:inherit; font-weight:700; color:var(--ouro); background:none; border:0; cursor:pointer; padding:0}
 .direita-topo{display:flex; flex-direction:column; align-items:flex-end; gap:10px}
 .teclas{display:none; align-items:center; gap:6px; margin:0; font-size:10.5px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:var(--bege); text-shadow:0 0 3px #000, 0 0 10px #000; transition:opacity .8s ease}
 .teclas span{margin-left:6px}
@@ -55,12 +64,13 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
 .som i{font-style:normal; color:var(--apagado)}
 .som[aria-pressed="true"] i{color:var(--laranja)}
 .medidor, .distancia, .som, .marca{text-shadow:0 0 3px #000, 0 0 10px #000}
+.medidor{background:radial-gradient(closest-side, rgba(3,3,4,.82), rgba(3,3,4,.55) 70%, rgba(3,3,4,0)); padding:16px 18px 14px 34px; margin:-16px -18px -14px 0;}
 .medidor{position:fixed; z-index:20; right:max(24px, env(safe-area-inset-right, 0px)); bottom:calc(22px + env(safe-area-inset-bottom, 0px)); display:none; flex-direction:column; align-items:flex-end; gap:8px; font-size:10.5px; font-weight:700; letter-spacing:.24em; text-transform:uppercase; color:var(--apagado)}
 .medidor .num{font-family:var(--display); font-size:22px; letter-spacing:0; color:var(--texto); font-variant-numeric:tabular-nums}
 .medidor .num span{color:var(--apagado); font-size:13px; margin-left:4px}
 .medidor .barra{width:120px; height:1px; background:var(--fio); position:relative; overflow:hidden}
 .medidor .barra i{position:absolute; left:0; top:0; bottom:0; width:0; background:var(--laranja)}
-.talos{position:fixed; z-index:20; left:max(24px, env(safe-area-inset-left, 0px)); top:calc(54px + env(safe-area-inset-top, 0px)); margin:0; display:none; align-items:baseline; gap:10px; font-size:11.5px; letter-spacing:.06em; color:var(--bege); text-shadow:0 0 3px #000, 0 0 10px #000; max-width:min(520px, 70vw)}
+.talos{position:fixed; z-index:20; left:max(24px, env(safe-area-inset-left, 0px)); top:calc(58px + env(safe-area-inset-top, 0px)); margin:0; display:none; align-items:baseline; gap:10px; font-size:11.5px; letter-spacing:.06em; color:var(--bege); text-shadow:0 0 3px #000, 0 0 10px #000; max-width:min(520px, 70vw)}
 .talos b{font-family:var(--largo); font-weight:300; font-size:10.5px; letter-spacing:.28em; color:var(--laranja)}
 .talos i{display:inline-block; width:7px; height:12px; background:var(--laranja); opacity:.8; animation:piscar 1s steps(2) infinite; transform:translateY(2px)}
 @keyframes piscar{50%{opacity:0}}
@@ -79,18 +89,21 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
 .jornada .cena{position:fixed; inset:0; min-height:0; padding-block:96px 132px; padding-left:max(7vw, env(safe-area-inset-left, 0px)); padding-right:55vw; opacity:0; visibility:hidden; will-change:transform,opacity,clip-path,filter}
 .jornada .cena > *{max-width:none}
 .jornada .cena.viva{visibility:visible}
+.jornada .cena{text-shadow:0 0 14px rgba(0,0,0,.92), 0 0 4px rgba(0,0,0,.85)}
 .cena::before,.cena::after{content:""; flex:1 1 0; min-height:0}
 .jornada .cena{padding-top:118px !important}
 .filme{display:flex; gap:20px; overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:8px}
 .filme figure{margin:0; flex:none; width:82%; scroll-snap-align:start; display:flex; flex-direction:column; gap:8px}
 .filme img{display:block; width:100%; height:auto; border-radius:10px; box-shadow:0 0 0 1px rgba(244,217,168,.22), 0 24px 50px -20px #000}
-.filme figcaption,.nota-telas{font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--apagado)}
+.filme figcaption{font-size:13px; color:var(--bege); line-height:1.45; display:flex; flex-direction:column; gap:3px}
+.filme figcaption b{font-size:10.5px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:var(--ouro)}
+.nota-telas{font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--bege)}
 .jornada .cena.tras{padding-right:62vw}
 .jornada .cena.tras::after{flex:0 0 0}
-.frase-tempo{font-family:var(--largo); font-weight:200; text-transform:uppercase; letter-spacing:.05em; line-height:1.25; font-size:clamp(22px,2.5vw,40px); color:var(--ouro); min-height:2.6em; transition:opacity .5s ease; text-shadow:0 0 30px rgba(244,217,168,.25)}
+.frase-tempo{font-family:var(--largo); font-weight:200; text-transform:uppercase; letter-spacing:.05em; line-height:1.25; font-size:clamp(22px,2.5vw,40px); color:var(--ouro); min-height:2.6em; transition:opacity .3s ease; text-shadow:0 0 30px rgba(244,217,168,.25), 0 0 8px #000}
 .contador{display:flex; flex-direction:column; gap:6px}
 .contador b{font-family:var(--largo); font-weight:200; font-size:clamp(24px,2.7vw,44px); line-height:1.1; color:var(--texto); font-variant-numeric:tabular-nums; letter-spacing:.02em}
-.contador span{font-size:11px; font-weight:700; letter-spacing:.24em; text-transform:uppercase; color:var(--laranja)}
+.contador span{text-shadow:0 0 10px #000, 0 0 3px #000; font-size:11px; font-weight:700; letter-spacing:.24em; text-transform:uppercase; color:var(--laranja)}
 .jornada .cena.galeria{padding-right:7vw}
 .jornada .cena.galeria::before{flex:0 0 0}
 .jornada .cena.galeria > .titulo{max-width:40vw}
@@ -165,11 +178,13 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
 .etapas p{font-size:14.5px; color:var(--bege)}
 
 /* standard and price: numbers, not slogans */
+.chaves{font-size:10.5px; font-weight:700; letter-spacing:.18em; text-transform:uppercase; color:var(--bege); line-height:2.1; margin:0}
+.chaves span{color:var(--laranja); padding:0 9px}
 .total-provas{display:flex; align-items:baseline; gap:16px; margin:0}
 .total-provas b{font-family:var(--largo); font-weight:200; font-size:clamp(40px,4.4vw,68px); color:var(--laranja); line-height:1}
 .total-provas span{font-size:14px; color:var(--bege); max-width:24em}
 .provas{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); column-gap:28px}
-.provas div{display:grid; grid-template-columns:74px minmax(0,1fr); gap:12px; align-items:baseline; padding:9px 0; border-bottom:1px solid var(--fio)}
+.provas div{display:flex; flex-direction:column; gap:2px; padding:10px 0; border-bottom:1px solid var(--fio)}
 .provas b{font-family:var(--largo); font-size:clamp(22px,1.9vw,30px); font-weight:200; color:var(--laranja); line-height:1; font-variant-numeric:tabular-nums}
 .provas span{font-size:13px; line-height:1.4; color:var(--bege)}
 
@@ -223,7 +238,6 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
   .skills,.servicos li{grid-template-columns:minmax(0,1fr)}
   .servicos li{gap:4px}
   .provas{grid-template-columns:minmax(0,1fr)}
-  .provas div{grid-template-columns:62px minmax(0,1fr)}
   .nome{font-size:clamp(26px,8.2vw,40px)}
   .pergunta{font-size:clamp(22px,6.4vw,32px)}
   .pessoa{flex-direction:column; align-items:flex-start}
@@ -244,49 +258,44 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
   <div class="satelites" id="satelites"></div>
 </div>
 <div class="cursor" id="cursor" aria-hidden="true"></div>
+<a class="falar" id="falar" href="#horizonte" data-corte="11">Falar comigo</a>
+<p class="aviso-lento" id="avisoLento" hidden>Anima&#231;&#227;o pesada neste aparelho? Use &#8220;Ver sem anima&#231;&#227;o&#8221;, no topo.</p>
 
 <header class="topo">
   <a class="marca" href="#inicio" data-ir="0">Thiago Alves<span>.</span></a>
   <div class="direita-topo">
     <button class="som" id="som" type="button" aria-pressed="false">Som <i>desligado</i></button>
+    <button class="leve" id="leve" type="button" aria-pressed="false">Ver sem anima&#231;&#227;o</button>
     <p class="teclas" id="teclas"><kbd>&#8593;</kbd><kbd>&#8595;</kbd><span>Use as setas para navegar pela jornada</span></p>
   </div>
 </header>
 
 <div class="medidor" id="medidor" aria-hidden="true">
   <p class="num"><b id="mNum">00</b><span>/ 11</span></p>
-  <p id="mNome">Espa&#231;o</p>
   <p class="barra"><i id="mBarra"></i></p>
 </div>
-<p class="talos" id="talos" aria-live="polite"><b>TALOS</b><span id="talosTxt">online. Iniciando aproxima&#231;&#227;o.</span><i></i></p>
-<div class="distancia" id="distancia"><p>Dist&#226;ncia do horizonte<b id="raios">35,0</b><span id="unidade">raios</span></p><p>1 hora aqui<b id="dilata">1,01</b>horas l&#225; fora</p></div>
+<p class="talos" id="talos" aria-live="polite"><b>&#8250;</b><span id="talosTxt">online. Iniciando aproxima&#231;&#227;o.</span><i></i></p>
 
 <main class="trilho" id="trilho">
 
   <section class="cena" id="inicio" data-nome="Espa&#231;o">
-    <p class="rotulo-cena">Arquitetura de sistemas &#183; Vit&#243;ria &#8211; ES &#183; Miss&#227;o em curso</p>
     <div>
       <h1 class="nome lente"><span class="face">Thiago Alves</span><span class="verso" aria-hidden="true">Talos</span></h1>
       <p class="alter">TALOS</p>
       <p class="sigla">Tecnologia &#183; Automa&#231;&#227;o &#183; L&#243;gica &#183; Orquestra&#231;&#227;o &#183; Sistemas</p>
       <p class="ajustes">Configura&#231;&#227;o atual: honestidade 100% &#183; prazo 100% &#183; humor 75%</p>
     </div>
-    <p class="corpo">Arquiteto multiagente. Projeto, desenvolvo e sustento sistemas web para empresas que exigem rigor t&#233;cnico. <strong>Arquitetura, decis&#245;es e responsabilidade t&#233;cnica s&#227;o minhas.</strong></p>
-    <div class="acoes">
-      <a class="acao" href="#horizonte" data-ir="11">Solicitar diagn&#243;stico</a>
-      <a class="acao calma" href="#quem" data-ir="1">Descer at&#233; o horizonte</a>
-    </div>
+    <p class="corpo">Arquiteto de software e especialista em orquestra&#231;&#227;o multiagente de IA. Projeto, desenvolvo e sustento sistemas corporativos sob medida, com seguran&#231;a da informa&#231;&#227;o, rastreabilidade e governan&#231;a de dados. <strong>Arquitetura, decis&#245;es e responsabilidade t&#233;cnica s&#227;o minhas.</strong></p>
     <p class="dica"><i></i>Passe o cursor sobre o nome</p>
   </section>
 
   <section class="cena" id="quem" data-nome="Quem sou">
-    <p class="palavra" data-eco="Thiago" aria-hidden="true">Thiago</p>
     <p class="rotulo-cena"><b>01</b>Quem sou</p>
     <div class="pessoa">
       <div class="foto"><img src="thiago.jpg" alt="Thiago Alves numa imers&#227;o do G4" width="640" height="640"></div>
       <h2 class="titulo">Prazer, Thiago.</h2>
     </div>
-    <p class="corpo lente"><span class="face">Sou de Vit&#243;ria &#8211; ES e lidero a tecnologia de IA de uma empresa do setor de petr&#243;leo e g&#225;s. Projeto cada sistema antes da primeira linha de c&#243;digo, defino as regras de neg&#243;cio e assumo a responsabilidade t&#233;cnica pelo que entra em produ&#231;&#227;o.</span><span class="verso" aria-hidden="true">TALOS &#233; o meu m&#233;todo de trabalho: agentes de IA executam sob supervis&#227;o, com testes e auditoria em cada etapa, enquanto a arquitetura, os crit&#233;rios de aceite e a responsabilidade t&#233;cnica permanecem comigo.</span></p>
+    <p class="corpo lente"><span class="face">Sou de Vit&#243;ria &#8211; ES e lidero a tecnologia de IA de uma empresa do setor de petr&#243;leo e g&#225;s. Conduzo a transforma&#231;&#227;o digital de ponta a ponta: do diagn&#243;stico de processos &#224; arquitetura, ao desenvolvimento e &#224; opera&#231;&#227;o em produ&#231;&#227;o.</span><span class="verso" aria-hidden="true">TALOS &#233; o meu m&#233;todo: agentes de IA executam sob supervis&#227;o, com testes automatizados, auditoria independente e controle de vers&#245;es, enquanto arquitetura e crit&#233;rios de aceite permanecem comigo.</span></p>
     <div class="linhas">
       <div><span><b>Imers&#245;es G4</b> &#183; G4 Sprints</span><span>Gest&#227;o e crescimento</span></div>
       <div><span><b>Viver de IA</b> &#183; forma&#231;&#245;es em IA aplicada</span><span>IA e automa&#231;&#227;o</span></div>
@@ -297,65 +306,56 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
     <p class="palavra" data-eco="Sistemas" aria-hidden="true">Sistemas</p>
     <p class="rotulo-cena"><b>02</b>O que eu construo</p>
     <ul class="servicos">
-      <li><h3>CRM com IA</h3><p>Leads qualificados e priorizados, com funil por fases.</p></li>
-      <li><h3>Atendimento</h3><p>Agente no WhatsApp que responde, filtra e encaminha.</p></li>
-      <li><h3>Pain&#233;is</h3><p>Vendas, finan&#231;as, obras e redes numa tela s&#243;.</p></li>
-      <li><h3>ERP</h3><p>Compras, estoque, al&#231;adas e confer&#234;ncia de notas.</p></li>
-      <li><h3>Sites</h3><p>Landing pages e sistemas internos com login por cargo.</p></li>
-      <li><h3>Diagn&#243;stico</h3><p>O gargalo real, com n&#250;mero, antes de qualquer proposta.</p></li>
+      <li><h3>CRM com IA</h3><p>Qualifica&#231;&#227;o e prioriza&#231;&#227;o de leads, funil por etapas e previsibilidade de receita.</p></li>
+      <li><h3>Atendimento</h3><p>Agentes de IA no WhatsApp com triagem, encaminhamento e hist&#243;rico audit&#225;vel.</p></li>
+      <li><h3>BI e pain&#233;is</h3><p>Indicadores de vendas, finan&#231;as e opera&#231;&#227;o em tempo real, direto da fonte de dados.</p></li>
+      <li><h3>ERP</h3><p>Suprimentos, estoque, al&#231;adas de aprova&#231;&#227;o e concilia&#231;&#227;o de notas fiscais.</p></li>
+      <li><h3>Sites e sistemas</h3><p>Landing pages de alta convers&#227;o e sistemas internos com controle de acesso por perfil.</p></li>
     </ul>
   </section>
 
   <section class="cena" id="projetos" data-nome="Petr&#243;leo e g&#225;s">
     <p class="palavra" data-eco="Energia" aria-hidden="true">Energia</p>
     <p class="rotulo-cena"><b>03</b>Projetos &#183; Petr&#243;leo e g&#225;s</p>
-    <h2 class="titulo menor">Sistemas pr&#243;prios em opera&#231;&#227;o numa empresa do setor de petr&#243;leo e g&#225;s.</h2>
     <ul class="linhas-proj">
-      <li><h3>ERP corporativo</h3><span class="st">Em uso</span><p>Compras de ponta a ponta, com al&#231;ada e nota conferida em tr&#234;s vias. Mais de 700 testes automatizados.</p></li>
-      <li><h3>Suprimentos</h3><span class="st">Em uso</span><p>4.968 fornecedores e 1.519 produtos. 33 falhas de l&#243;gica achadas antes de subir.</p></li>
-      <li><h3>Intranet &#183; CRM &#183; Pain&#233;is</h3><span class="st">Em uso</span><p>Intranet pr&#243;pria, CRM com 255 empresas e 431 neg&#243;cios, pain&#233;is e 17 verifica&#231;&#245;es de seguran&#231;a.</p></li>
+      <li><h3>ERP corporativo</h3><span class="st">Em uso</span><p>Suprimentos de ponta a ponta, al&#231;adas de aprova&#231;&#227;o e confer&#234;ncia de notas em tr&#234;s vias.</p></li>
+      <li><h3>Suprimentos</h3><span class="st">Em uso</span><p>Migra&#231;&#227;o completa do sistema legado, com auditoria de l&#243;gica antes da implanta&#231;&#227;o.</p></li>
+      <li><h3>Intranet &#183; CRM &#183; BI</h3><span class="st">Em uso</span><p>Intranet corporativa, CRM comercial e painel financeiro, hospedados com seguran&#231;a.</p></li>
     </ul>
   </section>
 
   <section class="cena" id="produtos" data-nome="Produtos">
-    <p class="palavra" data-eco="Produtos" aria-hidden="true">Produtos</p>
     <p class="rotulo-cena"><b>04</b>Projetos &#183; Produtos pr&#243;prios</p>
-    <h2 class="titulo menor">Produtos pr&#243;prios, do conceito &#224; opera&#231;&#227;o.</h2>
+    <h2 class="titulo menor">Produtos SaaS pr&#243;prios, do conceito &#224; opera&#231;&#227;o.</h2>
     <ul class="linhas-proj">
-      <li><h3>Aurea</h3><span class="st">No ar</span><p>Plataforma por assinatura para cl&#237;nicas de est&#233;tica: agenda, ficha, Pix e CRM.</p></li>
-      <li><h3>OPUS Core</h3><span class="st">No ar</span><p>Gest&#227;o da opera&#231;&#227;o: projetos, tarefas, oportunidades, clientes e compradores, com v&#225;rias unidades de neg&#243;cio.</p></li>
-      <li><h3>FinanceAI</h3><span class="st">Pronto</span><p>ERP financeiro com um CFO digital no WhatsApp.</p></li>
+      <li><h3>Aurea</h3><span class="st">No ar</span><p>SaaS multiempresa para cl&#237;nicas de est&#233;tica: agenda, prontu&#225;rio, pagamentos via Pix, CRM e conformidade com a LGPD.</p></li>
+      <li><h3>OPUS Core</h3><span class="st">No ar</span><p>Plataforma de gest&#227;o: projetos, pipeline comercial, clientes e indicadores, com v&#225;rias unidades de neg&#243;cio e trilha de auditoria.</p></li>
+      <li><h3>FinanceAI</h3><span class="st">Pronto</span><p>ERP financeiro com um CFO digital por IA no WhatsApp e integra&#231;&#227;o banc&#225;ria.</p></li>
       <li><h3>NEXO B2B</h3><span class="st">No ar</span><p>Site e opera&#231;&#227;o comercial de uma consultoria que leva fornecedores at&#233; as grandes compradoras.</p></li>
       <li><h3>CRM imobili&#225;rio &#183; Estoque &#183; Rotativo</h3><span class="st">Pronto</span><p>Funil para corretores, reposi&#231;&#227;o autom&#225;tica de estoque e estacionamento pago por Pix.</p></li>
     </ul>
   </section>
 
   <section class="cena galeria" id="telas" data-nome="Telas">
-    <p class="palavra" data-eco="Telas" aria-hidden="true">Telas</p>
     <p class="rotulo-cena"><b>05</b>Telas no ar</p>
     <h2 class="titulo menor">Sistemas em produ&#231;&#227;o.</h2>
     <div class="filme" id="filme">
-      <figure><img src="print-opus-inicio.jpg" alt="OPUS Core, painel inicial" width="1200" height="750" decoding="async"><figcaption>OPUS Core &#183; In&#237;cio</figcaption></figure>
-      <figure><img src="print-opus-negocios-funil.jpg" alt="OPUS Core, funil de neg&#243;cios" width="1200" height="750" decoding="async"><figcaption>OPUS Core &#183; Neg&#243;cios</figcaption></figure>
-      <figure><img src="print-aurea-lp.jpg" alt="Aurea, p&#225;gina de vendas" width="1200" height="750" decoding="async"><figcaption>Aurea &#183; P&#225;gina de vendas</figcaption></figure>
-      <figure><img src="print-nexo-site.jpg" alt="NEXO B2B, site" width="1200" height="750" decoding="async"><figcaption>NEXO B2B &#183; Site</figcaption></figure>
-      <figure><img src="print-aurea-hoje.jpg" alt="Aurea, tela Hoje" width="1200" height="750" decoding="async"><figcaption>Aurea &#183; Hoje</figcaption></figure>
-      <figure><img src="print-nexo-metodo.jpg" alt="NEXO B2B, m&#233;todo" width="1200" height="750" decoding="async"><figcaption>NEXO B2B &#183; M&#233;todo</figcaption></figure>
-      <figure><img src="print-opus-projeto-quadro.jpg" alt="OPUS Core, quadro de um projeto" width="1200" height="750" decoding="async"><figcaption>OPUS Core &#183; Projeto</figcaption></figure>
-      <figure><img src="print-aurea-agenda.jpg" alt="Aurea, agenda da semana" width="1200" height="750" decoding="async"><figcaption>Aurea &#183; Agenda</figcaption></figure>
-      <figure><img src="print-erp.jpg" alt="ERP, pedido de compra" width="1200" height="750" decoding="async"><figcaption>ERP &#183; Pedido de compra</figcaption></figure>
-      <figure><img src="print-aurea-estoque.jpg" alt="Aurea, estoque" width="1200" height="750" decoding="async"><figcaption>Aurea &#183; Estoque</figcaption></figure>
+      <figure><img src="tela-erp-pedido.jpg" alt="ERP: pedidos de compra com lead time" width="1440" height="900" decoding="async"><figcaption><b>ERP corporativo &#183; Pedidos de compra</b>Lead time de compra, al&#231;ada de aprova&#231;&#227;o e itens do pedido</figcaption></figure>
+      <figure><img src="tela-erp-titulo.jpg" alt="ERP: t&#237;tulo a pagar conferido" width="1440" height="900" decoding="async"><figcaption><b>ERP corporativo &#183; Contas a pagar</b>Nota conferida em tr&#234;s vias e validada na SEFAZ antes do pagamento</figcaption></figure>
+      <figure><img src="tela-opus-painel.jpg" alt="OPUS Core: painel do dia" width="1440" height="900" decoding="async"><figcaption><b>OPUS Core &#183; Painel do dia</b>Prioridades por gravidade, metas e agenda da semana</figcaption></figure>
+      <figure><img src="tela-opus-funil.jpg" alt="OPUS Core: funil de neg&#243;cios" width="1440" height="900" decoding="async"><figcaption><b>OPUS Core &#183; Funil comercial</b>Convers&#227;o por etapa, receita em potencial e neg&#243;cios parados</figcaption></figure>
+      <figure><img src="tela-aurea-painel.jpg" alt="Aurea: painel da cl&#237;nica" width="1440" height="900" decoding="async"><figcaption><b>Aurea &#183; Painel da cl&#237;nica</b>Atendimentos do dia, pend&#234;ncias e alertas de p&#243;s-procedimento</figcaption></figure>
+      <figure><img src="tela-aurea-site.jpg" alt="Aurea: p&#225;gina de vendas" width="1440" height="900" decoding="async"><figcaption><b>Aurea &#183; P&#225;gina de vendas</b>Site de convers&#227;o com teste gr&#225;tis de 7 dias</figcaption></figure>
+      <figure><img src="tela-nexo-site.jpg" alt="NEXO B2B: site" width="1440" height="900" decoding="async"><figcaption><b>NEXO B2B &#183; Site</b>Posicionamento para fornecedores da grande ind&#250;stria</figcaption></figure>
+      <figure><img src="tela-nexo-metodo.jpg" alt="NEXO B2B: m&#233;todo" width="1440" height="900" decoding="async"><figcaption><b>NEXO B2B &#183; M&#233;todo</b>Programa de 90 dias em cinco etapas, com entregas por fase</figcaption></figure>
     </div>
-    <p class="nota-telas">Telas reais, com dados de demonstra&#231;&#227;o ou de teste.</p>
+    <p class="nota-telas">Telas reais dos sistemas. Dados de clientes substitu&#237;dos por dados de demonstra&#231;&#227;o.</p>
   </section>
 
   <section class="cena" id="skills" data-nome="Skills">
-    <p class="palavra" data-eco="Skills" aria-hidden="true">Skills</p>
     <p class="rotulo-cena"><b>06</b>Skills profissionais</p>
     <div class="skills">
       <div><h3>Desenvolvimento</h3><ul>
-        <li>Sistemas sob medida (ERP, CRM, pain&#233;is)</li>
-        <li>Sites e landing pages</li>
         <li>Aplicativos web e mobile</li>
         <li>Integra&#231;&#245;es entre sistemas e APIs</li>
         <li>Migra&#231;&#227;o de dados</li>
@@ -385,40 +385,37 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
   </section>
 
   <section class="cena" id="metodo" data-nome="M&#233;todo">
-    <p class="palavra" data-eco="M&#233;todo" aria-hidden="true">M&#233;todo</p>
     <p class="rotulo-cena"><b>07</b>Como o TALOS trabalha</p>
-    <h2 class="titulo menor">Diagn&#243;stico, arquitetura, constru&#231;&#227;o e sustenta&#231;&#227;o.</h2>
+    <h2 class="titulo menor">Ciclo completo de engenharia de software.</h2>
     <ol class="etapas">
       <li><div><h3>Diagn&#243;stico</h3><p>Levantamento da opera&#231;&#227;o e medi&#231;&#227;o dos gargalos: volumes, fluxos de aprova&#231;&#227;o e pontos de falha.</p></div></li>
       <li><div><h3>Arquitetura</h3><p>Modelagem completa antes do desenvolvimento: regras de neg&#243;cio, perfis de acesso e estrutura de dados.</p></div></li>
       <li><div><h3>Constru&#231;&#227;o validada</h3><p>Desenvolvimento multiagente sob supervis&#227;o, com testes automatizados e auditoria independente em cada regra.</p></div></li>
-      <li><div><h3>Implanta&#231;&#227;o e sustenta&#231;&#227;o</h3><p>Implanta&#231;&#227;o acompanhada, treinamento da equipe e evolu&#231;&#227;o cont&#237;nua com vers&#245;es controladas.</p></div></li>
+      <li><div><h3>Implanta&#231;&#227;o e sustenta&#231;&#227;o</h3><p>Implanta&#231;&#227;o assistida, treinamento da equipe, monitoramento e evolu&#231;&#227;o cont&#237;nua com versionamento controlado.</p></div></li>
     </ol>
   </section>
 
   <section class="cena" id="padrao" data-nome="Padr&#227;o">
-    <p class="palavra" data-eco="Padr&#227;o" aria-hidden="true">Padr&#227;o</p>
     <p class="rotulo-cena"><b>08</b>Qualidade e pre&#231;o</p>
     <h2 class="titulo">O pre&#231;o acompanha <em>o padr&#227;o</em>.</h2>
-    <p class="corpo">O investimento reflete o padr&#227;o de engenharia aplicado em cada entrega. Todo or&#231;amento inclui:</p>
-    <p class="total-provas"><b>1.000+</b><span>verifica&#231;&#245;es automatizadas e de auditoria nos sistemas em produ&#231;&#227;o</span></p>
+    <p class="corpo">O investimento reflete o padr&#227;o de engenharia, seguran&#231;a e governan&#231;a aplicado em cada entrega. Resultados j&#225; entregues:</p>
+    <p class="total-provas"><b>87.000+</b><span>lan&#231;amentos financeiros em painel hospedado e protegido</span></p>
     <div class="provas">
-      <div><b>700+</b><span>testes automatizados no ERP, rodando a cada mudan&#231;a</span></div>
-      <div><b>130+</b><span>verifica&#231;&#245;es aprovadas na auditoria de seguran&#231;a do ERP, sem nenhuma reprovada</span></div>
-      <div><b>90+</b><span>achados de revis&#227;o tratados antes das publica&#231;&#245;es, nenhum cr&#237;tico em aberto</span></div>
-      <div><b>30+</b><span>falhas de l&#243;gica eliminadas antes de o sistema de compras entrar no ar</span></div>
-      <div><b>20+</b><span>falhas graves corrigidas em revis&#227;o de todas as p&#225;ginas</span></div>
-      <div><b>15+</b><span>verifica&#231;&#245;es de seguran&#231;a nos sistemas desde julho</span></div>
+      <div><b>9.400+</b><span>itens cadastrados no ERP corporativo</span></div>
+      <div><b>4.900+</b><span>fornecedores migrados do sistema legado</span></div>
+      <div><b>1.100+</b><span>registros auditados em varredura de seguran&#231;a da informa&#231;&#227;o</span></div>
+      <div><b>1.000+</b><span>verifica&#231;&#245;es automatizadas e de auditoria em produ&#231;&#227;o</span></div>
+      <div><b>700+</b><span>testes automatizados executados a cada mudan&#231;a</span></div>
+      <div><b>100%</b><span>das verifica&#231;&#245;es da auditoria de seguran&#231;a do ERP aprovadas</span></div>
     </div>
   </section>
 
   <section class="cena" id="contratar" data-nome="Contratar">
-    <p class="palavra" data-eco="Contrato" aria-hidden="true">Contrato</p>
     <p class="rotulo-cena"><b>09</b>Como contratar</p>
     <h2 class="titulo menor">Modelos de contrata&#231;&#227;o.</h2>
     <div class="formas">
       <div class="forma"><h3><small>Contrato recorrente</small>Manuten&#231;&#227;o e gest&#227;o</h3><p>Mensalidade fixa que cobre hospedagem, seguran&#231;a, atualiza&#231;&#245;es e suporte, com cada nova funcionalidade or&#231;ada por entrega. Valores definidos ap&#243;s o diagn&#243;stico.</p></div>
-      <div class="forma"><h3><small>Projeto avulso</small>Site, landing page ou sistema</h3><p>Valor fechado por escopo. Projetos contratados junto com a sustenta&#231;&#227;o t&#234;m condi&#231;&#227;o diferenciada.</p></div>
+      <div class="forma"><h3><small>Projeto avulso</small>Site, landing page ou sistema</h3><p>Valor fechado por escopo, com cronograma e crit&#233;rios de aceite definidos. Projetos contratados junto com a sustenta&#231;&#227;o t&#234;m condi&#231;&#227;o diferenciada.</p></div>
     </div>
   </section>
 
@@ -426,7 +423,6 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
     <p class="rotulo-cena"><b>10</b>Olhe para tr&#225;s</p>
     <p class="contador"><b id="anos">1 ano</b><span id="anosUn">l&#225; fora, enquanto voc&#234; cai</span></p>
     <p class="frase-tempo" id="fraseTempo" aria-live="polite">Cada segundo aqui s&#227;o d&#233;cadas l&#225; fora.</p>
-    <p class="corpo">Perto do horizonte, uma hora equivale a s&#233;culos l&#225; fora.</p>
   </section>
 
   <section class="cena horizonte" id="horizonte" data-nome="Horizonte">
@@ -435,7 +431,6 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
     <p class="corpo">Descreva o gargalo da sua opera&#231;&#227;o. Retorno com um diagn&#243;stico e uma proposta de solu&#231;&#227;o.</p>
     <div class="email">
       <a class="end" id="endereco" href="mailto:thiagodias.delfino@gmail.com">thiagodias.delfino@gmail.com</a>
-      <button class="acao" id="copiar" type="button">Copiar e-mail</button>
       <p class="aviso" id="aviso" aria-live="polite"></p>
     </div>
     <nav class="redes" aria-label="Redes">
@@ -547,7 +542,12 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
 <script>
 (function(){
   var raiz = document.documentElement;
-  var reduzido = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var leve = false; try { leve = localStorage.getItem('modo-leve') === '1'; } catch (e) {}
+  var reduzido = leve || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var botaoLeve = document.getElementById('leve');
+  function trocarLeve(v){ try { localStorage.setItem('modo-leve', v ? '1' : '0'); } catch (e) {} location.reload(); }
+  if (botaoLeve) { botaoLeve.setAttribute('aria-pressed', leve ? 'true' : 'false'); botaoLeve.textContent = leve ? 'Ver com anima\u00e7\u00e3o' : 'Ver sem anima\u00e7\u00e3o'; botaoLeve.addEventListener('click', function(){ trocarLeve(!leve); }); }
+  var avisoL = document.getElementById('avisoLento'); new MutationObserver(function(){ if (botaoLeve) botaoLeve.classList.toggle('chama', !avisoL.hidden); }).observe(avisoL, { attributes: true });
   var cenas = Array.prototype.slice.call(document.querySelectorAll('.cena'));
   var N = cenas.length;
   var PASSO = 2.6; // viewport heights of scroll per layer (slow, deliberate)
@@ -618,7 +618,21 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
     if (teclasEl) teclasEl.classList.add('some');
   });
   window.addEventListener('scroll', function(){ if (teclasEl && lerS() > 1.5) teclasEl.classList.add('some'); }, { passive: true });
+  var pulando = false;
+  function cortarPara(i){
+    if (!jornada) { var alvoC = cenas[i]; if (!largo()) trilho.scrollTo({ top: alvoC.offsetTop - 8, behavior: 'auto' }); else window.scrollTo(0, alvoC.getBoundingClientRect().top + window.scrollY); return; }
+    var yc = inicios()[i];
+    if (lenis) lenis.scrollTo(yc, { immediate: true, force: true }); else window.scrollTo(0, yc);
+    sAlvo = i; sSuave = i; pulando = false;
+  }
+  document.querySelectorAll('[data-corte]').forEach(function(a){
+    a.addEventListener('click', function(ev){ ev.preventDefault(); cortarPara(+a.getAttribute('data-corte')); });
+  });
+  var falarEl = document.getElementById('falar');
+  window.addEventListener('scroll', function(){ if (falarEl) falarEl.classList.toggle('fim', lerS() > N - 1.6); }, { passive: true });
+  if (trilho) trilho.addEventListener('scroll', function(){ if (falarEl) falarEl.classList.toggle('fim', lerS() > N - 1.6); }, { passive: true });
   function irPara(i){
+    pulando = Math.abs(i - lerS()) > 1.5;
     var y;
     if (jornada) y = inicios()[i];
     else if (!largo()) { trilho.scrollTo({ top: cenas[i].offsetTop - 8, behavior: reduzido ? 'auto' : 'smooth' }); return; }
@@ -648,7 +662,7 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
   var raiosEl = document.getElementById('raios'), dilataEl = document.getElementById('dilata'), unidadeEl = document.getElementById('unidade');
   var palavras = cenas.map(function(c){ return c.querySelector('.palavra'); });
   var TALOS_DIZ = [
-    'online. Iniciando aproxima\u00e7\u00e3o.',
+    'sistema online. Iniciando aproxima\u00e7\u00e3o.',
     'perfil carregado. Respons\u00e1vel t\u00e9cnico identificado.',
     'seis frentes de constru\u00e7\u00e3o mapeadas.',
     'sistemas em opera\u00e7\u00e3o. Telemetria est\u00e1vel.',
@@ -656,7 +670,7 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
     'exibindo telas em produ\u00e7\u00e3o.',
     'compet\u00eancias verificadas.',
     'm\u00e9todo em execu\u00e7\u00e3o: diagn\u00f3stico antes do c\u00f3digo.',
-    'padr\u00e3o de engenharia confirmado: 1.000+ verifica\u00e7\u00f5es.',
+    'padr\u00e3o de engenharia confirmado: 87.000+ lan\u00e7amentos sob prote\u00e7\u00e3o.',
     'honestidade 100%. Sem letras mi\u00fadas.',
     'tempo externo acelerando. Mantenha o curso.',
     'aguardando sua decis\u00e3o.'
@@ -678,7 +692,7 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
     var W = window.innerWidth, H = window.innerHeight;
     for (var i = 0; i < N; i++) {
       var d = s - i, a = Math.abs(d), c = cenas[i];
-      var pl = c.id === 'tras' ? 0.36 : 0.2, fd = 0.44 - pl;
+      var pl = c.id === 'tras' ? 0.40 : 0.2, fd = 0.44 - pl;
       var w = a < pl ? 1 : Math.max(0, 1 - (a - pl) / fd);
       c.classList.toggle('viva', w > 0.005);
       if (w <= 0.005) continue;
@@ -717,14 +731,14 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
     }
     var atual = Math.min(N - 1, Math.max(0, Math.round(s)));
     talosDiz(atual);
-    if (mNum) { mNum.textContent = (atual < 10 ? '0' : '') + atual; mNome.textContent = cenas[atual].getAttribute('data-nome') || ''; mBarra.style.width = (s / (N - 1) * 100).toFixed(1) + '%'; }
+    if (mNum) { mNum.textContent = (atual < 10 ? '0' : '') + atual; mBarra.style.width = (s / (N - 1) * 100).toFixed(1) + '%'; }
   }
 
   // ---------- the black hole: ray traced in a fragment shader (light bends around the horizon) ----------
   var ceu = document.getElementById('ceu'), reserva = document.getElementById('reserva');
   var camadaSat = document.getElementById('satelites');
   var renderer = null;
-  if (window.THREE) { try { renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false, powerPreference: 'high-performance' }); } catch (e) { renderer = null; } }
+  if (window.THREE && !leve) { try { renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false, powerPreference: 'high-performance' }); } catch (e) { renderer = null; } }
 
   var sAlvo = lerS(), sSuave = sAlvo;
   window.addEventListener('scroll', function(){ sAlvo = lerS(); }, { passive: true });
@@ -753,7 +767,7 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
   var VERT = 'void main(){ gl_Position = vec4(position.xy, 0.0, 1.0); }';
   var FRAG = [
     'precision highp float;',
-    'uniform vec3 uCam; uniform mat4 uInvPV; uniform vec2 uRes; uniform float uTempo; uniform float uVeu; uniform float uVeuX; uniform float uDentro; uniform float uModo; uniform float uPassos; uniform vec3 uTerra; uniform float uTras; uniform float uEra; uniform float uBoom; uniform float uForca; uniform float uCalmo;',
+    'uniform vec3 uCam; uniform mat4 uInvPV; uniform vec2 uRes; uniform float uTempo; uniform float uVeu; uniform float uVeuX; uniform float uDentro; uniform float uModo; uniform float uPassos; uniform float uPassoK; uniform vec3 uTerra; uniform float uTras; uniform float uEra; uniform float uBoom; uniform float uForca; uniform float uCalmo;',
     'const float RIN = 2.6; const float ROUT = 15.0;',
     'float perfilR(float r){ return pow(RIN / r, 0.75) * pow(max(1.0 - sqrt(RIN / r) * 0.93, 0.0), 0.25) * 2.4; }',
     'float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }',
@@ -761,6 +775,7 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
     'float ruido(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);',
     '  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y); }',
     'float fbm(vec2 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 4; i++){ v += a * ruido(p); p *= 2.03; a *= 0.5; } return v; }',
+    'float fbm3o(vec2 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 3; i++){ v += a * ruido(p); p *= 2.03; a *= 0.5; } return v * 1.0714; }',
     'vec3 paleta(float t){ t = clamp(t, 0.0, 1.0);',
     '  vec3 c0 = vec3(0.30, 0.08, 0.03), c1 = vec3(0.82, 0.30, 0.10), c2 = vec3(0.93, 0.55, 0.22), c3 = vec3(0.97, 0.79, 0.50), c4 = vec3(1.0, 0.97, 0.90);',
     '  if (t < 0.25) return mix(c0, c1, t / 0.25); if (t < 0.5) return mix(c1, c2, (t - 0.25) / 0.25);',
@@ -770,8 +785,8 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
     '  float perfil = pow(RIN / r, 0.75) * pow(max(1.0 - sqrt(RIN / r) * 0.93, 0.0), 0.25) * 2.4;',
     '  float a = atan(p.z, p.x) + uTempo * 0.9 * pow(r, -1.5) * 3.0;',
     '  vec2 ca = vec2(cos(a), sin(a));',
-    '  float aneis = fbm(vec2(r * 2.4, 1.3) + ca * 0.35);',
-    '  float nuvem = fbm(ca * (1.4 + r * 0.22) + vec2(r * 0.35, 7.0));',
+    '  float aneis = fbm3o(vec2(r * 2.4, 1.3) + ca * 0.35);',
+    '  float nuvem = fbm3o(ca * (1.4 + r * 0.22) + vec2(r * 0.35, 7.0));',
     '  float dens = perfil * (0.3 + 0.7 * aneis) * (0.55 + 0.65 * nuvem);',
     '  vec3 v = normalize(vec3(-p.z, 0.0, p.x)) * sqrt(0.5 / r);',
     '  float b2 = dot(v, v); float gam = 1.0 / sqrt(1.0 - b2);',
@@ -785,7 +800,7 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
     '  float an = uTempo * 0.012; d = vec3(cos(an) * d.x - sin(an) * d.z, d.y, sin(an) * d.x + cos(an) * d.z);',
     '  vec3 c = d * 170.0; vec3 id = floor(c); vec3 f = fract(c) - 0.5;',
     '  float h = hash3(id); float e = step(0.992, h) * smoothstep(0.3, 0.0, length(f)) * (0.35 + 2.6 * pow(hash3(id + 7.0), 5.0));',
-    '  float neb = fbm(vec2(atan(d.z, d.x) * 2.0, d.y * 3.0) + 3.0) * 0.018;',
+    '  float neb = ruido(vec2(atan(d.z, d.x) * 2.0, d.y * 3.0) + 3.0) * 0.018;',
     '  return vec3(e) * vec3(1.0, 0.94, 0.86) + vec3(0.9, 0.5, 0.35) * neb; }',
     'float ruido3(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);',
     '  float a1 = hash3(i), b1 = hash3(i + vec3(1.0, 0.0, 0.0)), c1 = hash3(i + vec3(0.0, 1.0, 0.0)), d1 = hash3(i + vec3(1.0, 1.0, 0.0));',
@@ -840,7 +855,9 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
     '    float raios = pow(fbm(vec2(az * 9.0, onda * 1.5)), 4.0) * 7.0 * (1.0 - smoothstep(angR * 0.4, r1, ang)) * some;',
     '    float detrito = smoothstep(0.6, 0.78, fbm3(rd * 55.0 + onda * 4.0)) * step(ang, r1) * some * 1.6;',
     '    float nucleo = exp(-ang / (angR * (0.5 + onda))) * some * 1.5;',
-    '    vec3 fogo = vec3(1.0, 0.6, 0.22) * (anel1 * 2.4 + raios + detrito) + vec3(1.0, 0.82, 0.55) * (anel2 * 2.0 + nucleo);',
+    '    float tonal = fbm3(rd * 120.0 + 5.0); vec3 corDet = mix(vec3(0.35, 0.08, 0.02), vec3(1.0, 0.72, 0.38), tonal) * (0.4 + 1.6 * tonal);',
+    '    float fumaca = smoothstep(0.55, 0.75, fbm3(rd * 18.0 - onda * 2.0)) * step(ang, r1 * 1.1) * some * 0.55; cor *= 1.0 - fumaca * 0.6;',
+    '    vec3 fogo = vec3(1.0, 0.6, 0.22) * (anel1 * 2.4 + raios) + corDet * detrito + vec3(1.0, 0.82, 0.55) * (anel2 * 2.0 + nucleo);',
     '    cor += fogo; a = max(a, clamp(anel1 + anel2 + raios * 0.5 + detrito + nucleo, 0.0, 1.0));',
     '  }',
     '  float clarao = exp(-pow((uBoom - 0.57) * 13.0, 2.0)) * step(0.01, uBoom); float foco = exp(-ang / (angR * 2.2)) + 0.18;',
@@ -869,9 +886,9 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
     '    float r = length(pos);',
     '    rmin = min(rmin, r);',
     '    if (r < 1.0){ engolido = true; break; }',
-    '    float dt = clamp(0.058 * r * r / (r + 2.0), 0.014, 3.0);',
+    '    float dt = clamp(0.058 * uPassoK * r * r / (r + 2.0), 0.014, 3.0);',
     '    float ay = abs(pos.y); if (ay < 1.1 && r > RIN * 0.92 && r < ROUT * 1.15){ float rr2 = max(r, RIN); vol += (1.0 - alfa) * (RIN / rr2) * (1.0 - RIN / (rr2 * 1.08)) * 2.2 * exp(-ay * 4.5) * dt * 0.06; }',
-    '    vel += -1.5 * h2 * pos / pow(r, 5.0) * dt;',
+    '    float r2 = r * r; vel += -1.5 * h2 * pos / (r2 * r2 * r) * dt;',
     '    vec3 np = pos + vel * dt;',
     '    if (pos.y * np.y < 0.0){',
     '      float t = pos.y / (pos.y - np.y); vec3 c = mix(pos, np, t); float rr = length(c.xz);',
@@ -904,7 +921,7 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
 
   var uniformes = {
     uCam: { value: new THREE.Vector3() }, uInvPV: { value: new THREE.Matrix4() }, uRes: { value: new THREE.Vector2(1, 1) },
-    uTempo: { value: 0 }, uVeu: { value: 0 }, uVeuX: { value: 0.5 }, uDentro: { value: 0 }, uModo: { value: 0 }, uPassos: { value: largo() ? 230 : 170 }, uTerra: { value: new THREE.Vector3() }, uTras: { value: 0 }, uEra: { value: 0 }, uBoom: { value: 0 }, uForca: { value: 0.55 }, uCalmo: { value: 0 }
+    uTempo: { value: 0 }, uVeu: { value: 0 }, uVeuX: { value: 0.5 }, uDentro: { value: 0 }, uModo: { value: 0 }, uPassos: { value: (window.innerWidth * window.innerHeight > 2.9e6) ? 175 : (largo() ? 230 : 170) }, uPassoK: { value: (window.innerWidth * window.innerHeight > 2.9e6) ? 1.22 : 1.0 }, uTerra: { value: new THREE.Vector3() }, uTras: { value: 0 }, uEra: { value: 0 }, uBoom: { value: 0 }, uForca: { value: 0.55 }, uCalmo: { value: 0 }
   };
   var cena = new THREE.Scene();
   var quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: uniformes, depthTest: false, depthWrite: false }));
@@ -1062,12 +1079,12 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
   var ELEV = [0.14, 0.11, 0.085, 0.065, 0.048, 0.07, 0.036, 0.028, 0.024, 0.05, 0.42, 0.05];
   var ROLL = [-0.03, -0.02, -0.03, -0.04, -0.06, -0.03, -0.08, -0.1, -0.12, -0.06, 0, 0];
   var FOV = [40, 40, 40, 41, 42, 38, 44, 50, 56, 64, 46, 70];
-  var FX = [0.64, 0.64, 0.64, 0.64, 0.64, 0.62, 0.64, 0.64, 0.64, 0.62, 0.66, 0.5];
+  var FX = [0.64, 0.64, 0.64, 0.64, 0.64, 0.62, 0.66, 0.69, 0.74, 0.76, 0.66, 0.5];
   var FY = [0.5, 0.5, 0.5, 0.5, 0.5, 0.25, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5];
   var sats = [];
   ORBITAS.forEach(function(o, idx){
     o.itens.forEach(function(nome, j){
-      var el = document.createElement('span'); el.className = 'sat'; el.textContent = nome;
+      var el = document.createElement('span'); el.className = 'sat'; el.title = '';
       camadaSat.appendChild(el);
       sats.push({ cena: idx, r: o.r, ang: (j / o.itens.length) * Math.PI * 2 + idx * 0.9, obj: new THREE.Vector3(), el: el });
     });
@@ -1094,7 +1111,7 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
     if (!fraseEl || i === fraseAtual) return;
     fraseAtual = i; fraseEl.style.opacity = '0';
     clearTimeout(fraseTimer);
-    fraseTimer = setTimeout(function(){ fraseEl.textContent = i >= 0 ? FRASES[i] : ''; fraseEl.style.opacity = i >= 0 ? '1' : '0'; }, 500);
+    fraseTimer = setTimeout(function(){ fraseEl.textContent = i >= 0 ? FRASES[i] : ''; fraseEl.style.opacity = i >= 0 ? '1' : '0'; }, 300);
   }
   function anosTexto(era, boom){
     if (boom > 0.3) return '7,6 bilh\u00f5es de anos';
@@ -1117,12 +1134,14 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
     camera.up.set(0, 1, 0);
     camera.lookAt(0, 0, 0);
     var TRAS = N - 2, tt = Math.max(0, Math.min(1, (s - (TRAS - 0.42)) / 0.86));
-    var giro = suave(Math.min(1, tt / 0.16)) * (1 - suave(Math.max(0, Math.min(1, (tt - 0.92) / 0.08))));
+    var giro = suave(Math.min(1, tt / 0.16)) * (1 - suave(Math.max(0, Math.min(1, (tt - 0.86) / 0.14))));
     var fora = new THREE.Vector3(camera.position.x, 0, camera.position.z).normalize();
-    if (giro > 0.001) {
+    if (giro > 0.0001) {
       var an = Math.PI * giro, f0x = -fora.x, f0z = -fora.z;
       var lx = Math.cos(an) * f0x - Math.sin(an) * f0z, lz = Math.sin(an) * f0x + Math.cos(an) * f0z;
-      camera.lookAt(camera.position.x + lx, camera.position.y + giro * 0.28, camera.position.z + lz);
+      var hz0 = Math.sqrt(camera.position.x * camera.position.x + camera.position.z * camera.position.z);
+      var p0 = Math.atan2(-camera.position.y, Math.max(1e-6, hz0)), pg = mistura(p0, Math.atan(0.28), suave(Math.min(1, giro)));
+      camera.lookAt(camera.position.x + lx * Math.cos(pg), camera.position.y + Math.sin(pg), camera.position.z + lz * Math.cos(pg));
     }
     uniformes.uTras.value = giro;
     var longe = 70 + 22 * tt;
@@ -1133,7 +1152,7 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
     if (boom < 0.2) explodiu = false;
     if (anosEl && giro > 0.001) {
       anosEl.textContent = anosTexto(era, boom); anosUnEl.textContent = boom > 0.3 ? 'o Sol engole a Terra' : 'l\u00e1 fora, enquanto voc\u00ea cai';
-      mostrarFrase(tt < 0.17 ? 0 : tt < 0.26 ? 1 : tt < 0.34 ? 2 : tt < 0.44 ? 3 : tt < 0.6 ? 4 : tt < 0.79 ? -1 : tt < 0.87 ? 5 : 6);
+      mostrarFrase(tt < 0.17 ? 0 : tt < 0.26 ? 1 : tt < 0.34 ? 2 : tt < 0.44 ? 3 : tt < 0.6 ? 4 : tt < 0.72 ? -1 : tt < 0.79 ? 5 : 6);
     }
     camera.rotateZ(quadroChave(ROLL, s));
     if (!reduzido) { var tr = tremor; camera.rotateX(tr.x); camera.rotateY(tr.y); camera.rotateZ(tr.z); }
@@ -1188,16 +1207,18 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
   }
 
   // Keep the frame rate: if frames get slow, render the shader at a lower resolution.
+  var lentoDesde = 0, avisoMostrado = false, avisoLento = document.getElementById('avisoLento');
   var media = 16, contagem = 0, intervalo = 16.7, amostras = [], nasceu = performance.now(), teto2 = 99, pendente = false, ultimaTroca = 0;
   function adaptar(dtms){
     window.__s = sSuave;
-    if (uniformes.uTras.value > 0.6) { var alvoE = Math.min(TETO, 1.3); if (escala < alvoE) { escala = alvoE; pendente = true; } contagem = 0; return; }
+    if (uniformes.uTras.value > 0.0001 || (sSuave > 9.3 && sSuave < 10.6)) { contagem = 0; window.__escala = escala; return; }
     var agora = performance.now();
     if (agora - nasceu < 2500) return;               // ignore loading (shader, fonts, images)
     if (amostras.length < 90) { amostras.push(dtms); if (amostras.length === 90) { var o = amostras.slice().sort(function(x, y){ return x - y; }); intervalo = Math.max(6.9, Math.min(33.4, o[45])); media = intervalo; } return; }
     if (dtms > intervalo * 6) return;                 // a single hitch (tab switch, image decode) is not a trend
     media = media * 0.94 + dtms * 0.06; contagem++;
     if (performance.now() - ultimaTroca < 4000) return;
+    if (escala <= PISO && media > intervalo * 1.45) { lentoDesde = lentoDesde || performance.now(); if (performance.now() - lentoDesde > 8000 && avisoLento && avisoLento.hidden && !avisoMostrado) { avisoMostrado = true; avisoLento.hidden = false; setTimeout(function(){ avisoLento.hidden = true; }, 12000); } } else lentoDesde = 0;
     if (contagem > 30 && media > intervalo * 1.45 && escala > PISO) { escala = Math.max(PISO, escala * 0.88); pendente = true; contagem = 0; teto2 = Math.min(teto2, escala * 1.05); }
     if (contagem > 40 && media < intervalo * 1.12 && escala < Math.min(TETO, teto2)) { escala = Math.min(TETO, teto2, escala * 1.12); pendente = true; contagem = 0; }
     window.__escala = escala;
@@ -1210,7 +1231,12 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
     if (!document.hidden) {
       var dif = sAlvo - sSuave, mov = dif * Math.min(1, dt * 2.4);
       var noTras = sSuave > 9.45 && sSuave < 10.55, perto = sSuave > 7.5;
-      var lim = (noTras ? 0.05 : perto ? 0.26 : 0.4) + 0.9 * Math.max(0, Math.abs(dif) - 2.2);
+      var rampa = function(a, b, x){ return suave(Math.max(0, Math.min(1, (x - a) / (b - a)))); };
+      var fora9 = mistura(0.4, 0.26, rampa(7.0, 8.0, sSuave)), naTerra = rampa(9.25, 9.6, sSuave) * (1 - rampa(10.4, 10.7, sSuave));
+      var lenta = (0.065 + 0.075 * Math.min(1, Math.abs(dif) / 0.5)) * (1 - 0.35 * rampa(10.2, 10.27, sSuave) * (1 - rampa(10.4, 10.45, sSuave)));
+      var lim = pulando ? 6 : mistura(fora9, lenta, naTerra) + 0.9 * Math.max(0, Math.abs(dif) - 2.2);
+      if (!pulando) { var ler = rampa(10.24, 10.27, sSuave) * (1 - rampa(10.40, 10.42, sSuave)); lim = mistura(lim, Math.min(lim, 0.042), ler); }
+      if (pulando && Math.abs(dif) < 0.02) pulando = false;
       sSuave += Math.max(-lim * dt, Math.min(lim * dt, mov));
       var pressa = 1 + 0.8 * (sSuave / (N - 1)) + 6 * mergulho * mergulho;
       tempo += dt * pressa;
