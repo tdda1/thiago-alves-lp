@@ -251,6 +251,37 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
 @media (prefers-reduced-motion:reduce){
   .eco::before,.eco::after{display:none}
 }
+/* light mode: no black hole, a clean grid of separate panels */
+.modo-leve body{background:#08080a}
+.modo-leve .ceu,.modo-leve .talos,.modo-leve .medidor,.modo-leve .teclas,.modo-leve .aviso-lento,.modo-leve .palavra,.modo-leve #tras,.modo-leve .dica{display:none !important}
+.modo-leve .trilho{position:static; max-width:1240px; margin:0 auto; padding:110px max(20px, env(safe-area-inset-right, 0px)) 80px max(20px, env(safe-area-inset-left, 0px)); display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:20px; background:none; -webkit-mask-image:none; mask-image:none; overflow:visible}
+.modo-leve .cena{position:relative; min-height:0; height:auto; padding:64px 32px 32px; gap:18px; justify-content:flex-start; border-radius:16px; background:linear-gradient(180deg, #121216, #0d0d10); box-shadow:0 0 0 1px rgba(244,217,168,.12), 0 30px 60px -40px #000; opacity:1 !important; transform:none !important; filter:none !important; clip-path:none !important; visibility:visible !important}
+.modo-leve .cena > *{max-width:none}
+.modo-leve .cena::before{display:none}
+.modo-leve .cena::after{content:attr(data-nome); position:absolute; top:24px; right:28px; flex:none; min-height:0; font-size:10px; font-weight:700; letter-spacing:.26em; text-transform:uppercase; color:var(--apagado)}
+.modo-leve .rotulo-cena{position:absolute; top:22px; left:32px; margin:0}
+.modo-leve #inicio,.modo-leve #telas,.modo-leve #skills,.modo-leve #contratar,.modo-leve #horizonte{grid-column:1 / -1}
+.modo-leve #contratar .formas{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:32px}
+.modo-leve #inicio{padding:72px 48px 48px; background:radial-gradient(120% 140% at 85% 0%, rgba(233,184,114,.14), rgba(0,0,0,0) 55%), linear-gradient(180deg, #121216, #0d0d10)}
+.modo-leve #inicio::after{content:"Portflio  2026"}
+.modo-leve .nome{font-size:clamp(40px,5vw,72px)}
+.modo-leve .filme{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:22px; overflow:visible; position:static; transform:none !important; width:auto}
+.modo-leve .filme figure{width:auto}
+.modo-leve .nota-telas{position:static}
+.modo-leve .skills{grid-template-columns:repeat(4, minmax(0,1fr))}
+.modo-leve .provas{grid-template-columns:repeat(2, minmax(0,1fr))}
+.modo-leve .total-provas b{font-size:clamp(34px,3.4vw,52px)}
+.modo-leve .cena.horizonte{align-items:center; text-align:center; padding:72px 32px 56px}
+.modo-leve .falar{bottom:calc(24px + env(safe-area-inset-bottom, 0px))}
+@media (max-width:899px){
+  .modo-leve .trilho{grid-template-columns:minmax(0,1fr); padding-top:90px}
+  .modo-leve .cena{padding:58px 20px 24px}
+  .modo-leve #inicio{padding:64px 22px 28px}
+  .modo-leve .filme,.modo-leve .skills,.modo-leve .provas,.modo-leve #contratar .formas{grid-template-columns:minmax(0,1fr)}
+  .modo-leve .rotulo-cena{left:20px}
+  .modo-leve .cena::after{right:20px}
+}
+
 </style>
 
 <div class="ceu" id="ceu" aria-hidden="true">
@@ -544,6 +575,7 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
   var raiz = document.documentElement;
   var leve = false; try { leve = localStorage.getItem('modo-leve') === '1'; } catch (e) {}
   var reduzido = leve || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  document.documentElement.classList.toggle('modo-leve', leve);
   var botaoLeve = document.getElementById('leve');
   function trocarLeve(v){ try { localStorage.setItem('modo-leve', v ? '1' : '0'); } catch (e) {} location.reload(); }
   if (botaoLeve) { botaoLeve.setAttribute('aria-pressed', leve ? 'true' : 'false'); botaoLeve.textContent = leve ? 'Ver com anima\u00e7\u00e3o' : 'Ver sem anima\u00e7\u00e3o'; botaoLeve.addEventListener('click', function(){ trocarLeve(!leve); }); }
