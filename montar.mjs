@@ -29,11 +29,15 @@ for (const [tag, url, resto] of [...html.matchAll(/<script src="(https:\/\/[^"]+
 const CSP = ["default-src 'self'", "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com", 'font-src https://fonts.gstatic.com', "img-src 'self' data: blob:",
   "media-src 'self' data: blob:", "connect-src 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'none'"].join('; ');
+// Celular e tablet em pé (menos de 900 px) vão para a LP de celular em m/; ?pc=1 fixa o computador nesta visita.
+const DESVIO = `<script>(function(){try{if(/(^|[?&])pc=1(&|$)/.test(location.search)){sessionStorage.setItem('versao','pc');return;}if(sessionStorage.getItem('versao')==='pc')return;if(window.matchMedia&&matchMedia('(max-width: 899px)').matches)location.replace('m/'+location.hash);}catch(e){}})();</script>`;
 const cabeca = `<!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+${DESVIO}
+<link rel="alternate" media="only screen and (max-width: 899px)" href="${URL_PUBLICA}m/">
 <meta http-equiv="Content-Security-Policy" content="${CSP}">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="description" content="${DESCRICAO}">
@@ -61,4 +65,17 @@ for (const arq of usadas) {
 }
 for (const arq of readdirSync('estatico')) copyFileSync(`estatico/${arq}`, `site/${arq}`);
 writeFileSync('site/.nojekyll', '');
+
+// 5) LP de celular (fonte/m/): página própria, completa; só troca o endereço público e passa pela mesma varredura de segredo.
+if (existsSync('fonte/m/index.html')) {
+  mkdirSync('site/m', { recursive: true });
+  for (const arq of readdirSync('fonte/m')) {
+    if (arq === 'index.html') {
+      const m = readFileSync('fonte/m/index.html', 'utf8').replaceAll('%URL_PUBLICA%', URL_PUBLICA);
+      for (const r of SUSPEITOS) if (r.test(m)) throw new Error(`fonte/m/index.html tem algo com cara de segredo (${r}); nada foi publicado`);
+      writeFileSync('site/m/index.html', m);
+    } else copyFileSync(`fonte/m/${arq}`, `site/m/${arq}`);
+  }
+  console.log(`site/m/ pronto: LP de celular com ${readdirSync('site/m').length} arquivo(s)`);
+}
 console.log(`site/ pronto: index.html (${Math.round(html.length / 1024)} KB), ${usadas.size} arquivo(s) usados pela página, URL pública ${URL_PUBLICA}`);
