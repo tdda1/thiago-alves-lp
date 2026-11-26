@@ -773,8 +773,10 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
   if (window.THREE && !leve) { try { renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false, powerPreference: 'high-performance' }); } catch (e) { renderer = null; } }
 
   var sAlvo = lerS(), sSuave = sAlvo;
-  window.addEventListener('scroll', function(){ sAlvo = lerS(); }, { passive: true });
-  trilho.addEventListener('scroll', function(){ sAlvo = lerS(); }, { passive: true });
+  var ultimaAcao = performance.now();
+  window.addEventListener('scroll', function(){ sAlvo = lerS(); ultimaAcao = performance.now(); }, { passive: true });
+  trilho.addEventListener('scroll', function(){ sAlvo = lerS(); ultimaAcao = performance.now(); }, { passive: true });
+  window.addEventListener('pointermove', function(){ ultimaAcao = performance.now(); }, { passive: true });
 
   if (!renderer) {
     var laco0 = function(t){ if (lenis) lenis.raf(t); sSuave += (sAlvo - sSuave) * 0.05; palco(sSuave); requestAnimationFrame(laco0); };
@@ -1259,6 +1261,9 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
 
   var ultimo = performance.now(), tempo = 0;
   function laco(agora){
+    // Idle (no scroll or pointer for 2 s and the camera settled): draw at ~30 fps to spare the GPU and the battery.
+    var parado = agora - ultimaAcao > 2000 && Math.abs(sAlvo - sSuave) < 0.002 && !pulando;
+    if (parado && agora - ultimo < 30) { requestAnimationFrame(laco); return; }
     var dtms = agora - ultimo, dt = Math.min(dtms / 1000, 0.05); ultimo = agora;
     if (lenis) lenis.raf(agora);
     if (!document.hidden) {
@@ -1284,7 +1289,7 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
       estrelasPerto(sSuave, dt, pressa);
       if (pendente) { pendente = false; renderer.setPixelRatio(escala); medir(); ultimaTroca = agora; }
       renderer.clear(); renderer.render(cena, camQuad); renderer.render(cenaPart, camera); renderer.render(cenaPerto, camera);
-      adaptar(dtms);
+      if (!parado) adaptar(dtms); else contagem = 0;
     }
     requestAnimationFrame(laco);
   }
