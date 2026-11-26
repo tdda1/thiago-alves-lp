@@ -739,7 +739,7 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
         var dx = (furoX * W - W * 0.28) * 0.45 * e, dy = (furoY * H - H * 0.5) * 0.45 * e;
         c.style.transform = 'translate3d(' + (dx + jitX).toFixed(1) + 'px,' + (dy + jitY).toFixed(1) + 'px,0) scale(' + (1 - 0.42 * e).toFixed(3) + ')';
         c.style.transformOrigin = (furoX * 100) + '% 50%';
-        c.style.filter = e > 0.01 ? 'blur(' + (e * 7).toFixed(1) + 'px)' : 'none';
+        c.style.filter = 'none';
         c.style.clipPath = 'none';
       } else {
         var k = Math.min(1, Math.max(0, 1 - (a - pl) / fd));
@@ -839,6 +839,7 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
     '  float a2 = hash3(i + vec3(0.0, 0.0, 1.0)), b2 = hash3(i + vec3(1.0, 0.0, 1.0)), c2 = hash3(i + vec3(0.0, 1.0, 1.0)), d2 = hash3(i + vec3(1.0, 1.0, 1.0));',
     '  return mix(mix(mix(a1, b1, f.x), mix(c1, d1, f.x), f.y), mix(mix(a2, b2, f.x), mix(c2, d2, f.x), f.y), f.z); }',
     'float fbm3(vec3 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 5; i++){ v += a * ruido3(p); p *= 2.07; a *= 0.5; } return v; }',
+    'float fbm3b(vec3 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 3; i++){ v += a * ruido3(p); p *= 2.07; a *= 0.5; } return v * 1.1428; }',
     'vec4 terra(vec3 ro, vec3 rd){',
     '  float R = 15.0; vec3 oc = ro - uTerra; float b = dot(oc, rd); float c = dot(oc, oc) - R * R; float h = b * b - c;',
     '  vec3 cdir = normalize(uTerra - ro); float ang = acos(clamp(dot(rd, cdir), -1.0, 1.0)); float angR = asin(min(1.0, R / length(uTerra - ro)));',
@@ -868,9 +869,9 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
     '    vec3 c2 = base * (0.03 + 1.1 * luz) + vec3(1.0, 0.75, 0.4) * cidades * 1.1 + vec3(1.0, 0.95, 0.85) * brilhoMar;',
     '    float borda = pow(1.0 - max(dot(n, -rd), 0.0), 3.0); c2 += vec3(0.3, 0.55, 1.0) * borda * (0.25 + luz) * 0.8 * (1.0 - smoothstep(0.1, 0.35, uBoom));',
     '    float calor = smoothstep(0.08, 0.45, uBoom); if (calor > 0.001){ float brasa = 1.0 + smoothstep(0.4, 0.55, uBoom) * 3.0;',
-    '    float crista = 1.0 - abs(2.0 * fbm3(q * 6.5 + 3.0) - 1.0); float crista2 = 1.0 - abs(2.0 * fbm3(q * 15.0 + 9.0) - 1.0);',
+    '    float crista = 1.0 - abs(2.0 * fbm3b(q * 6.5 + 3.0) - 1.0); float crista2 = 1.0 - abs(2.0 * fbm3b(q * 15.0 + 9.0) - 1.0);',
     '    float fenda = max(smoothstep(0.86, 0.97, crista), smoothstep(0.9, 0.985, crista2) * 0.6) * smoothstep(0.1, 0.45, uBoom);',
-    '    float rugas = fbm3(q * 22.0); vec3 crosta = vec3(0.11, 0.055, 0.04) * (0.08 + 1.05 * luz) * (0.7 + 0.6 * rugas);',
+    '    float rugas = fbm3b(q * 22.0); vec3 crosta = vec3(0.11, 0.055, 0.04) * (0.08 + 1.05 * luz) * (0.7 + 0.6 * rugas);',
     '    vec3 lava = vec3(1.0, 0.36, 0.06) * brasa * (0.8 + 0.4 * rugas);',
     '    vec3 queimada = mix(crosta, lava, fenda) + vec3(0.5, 0.09, 0.01) * calor * (1.0 - luz) * 0.18;',
     '    c2 = mix(c2, queimada, calor); }',
@@ -885,10 +886,10 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
     '    float r2 = angR * (0.6 + onda * 6.0); float x2 = (ang - r2) / (angR * (0.2 + onda * 1.0)); float anel2 = exp(-x2 * x2 * 3.0) * some * 0.8;',
     '    float az = atan(dot(rd, dir2), dot(rd, dir1));',
     '    float raios = pow(fbm(vec2(az * 9.0, onda * 1.5)), 4.0) * 7.0 * (1.0 - smoothstep(angR * 0.4, r1, ang)) * some;',
-    '    float detrito = smoothstep(0.6, 0.78, fbm3(rd * 55.0 + onda * 4.0)) * step(ang, r1) * some * 1.6;',
+    '    float detrito = smoothstep(0.6, 0.78, fbm3b(rd * 55.0 + onda * 4.0)) * step(ang, r1) * some * 1.6;',
     '    float nucleo = exp(-ang / (angR * (0.5 + onda))) * some * 1.5;',
-    '    float tonal = fbm3(rd * 120.0 + 5.0); vec3 corDet = mix(vec3(0.35, 0.08, 0.02), vec3(1.0, 0.72, 0.38), tonal) * (0.4 + 1.6 * tonal);',
-    '    float fumaca = smoothstep(0.55, 0.75, fbm3(rd * 18.0 - onda * 2.0)) * step(ang, r1 * 1.1) * some * 0.55; cor *= 1.0 - fumaca * 0.6;',
+    '    float tonal = fbm3b(rd * 120.0 + 5.0); vec3 corDet = mix(vec3(0.35, 0.08, 0.02), vec3(1.0, 0.72, 0.38), tonal) * (0.4 + 1.6 * tonal);',
+    '    float fumaca = smoothstep(0.55, 0.75, fbm3b(rd * 18.0 - onda * 2.0)) * step(ang, r1 * 1.1) * some * 0.55; cor *= 1.0 - fumaca * 0.6;',
     '    vec3 fogo = vec3(1.0, 0.6, 0.22) * (anel1 * 2.4 + raios) + corDet * detrito + vec3(1.0, 0.82, 0.55) * (anel2 * 2.0 + nucleo);',
     '    cor += fogo; a = max(a, clamp(anel1 + anel2 + raios * 0.5 + detrito + nucleo, 0.0, 1.0));',
     '  }',
