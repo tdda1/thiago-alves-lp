@@ -1,0 +1,1237 @@
+<title>Thiago Alves</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend+Zetta:wght@100..500&family=Lexend:wght@200..600&family=Nunito+Sans:wght@300;400;600;700&display=swap">
+<style>
+/* Layout: a full-screen journey toward a ray-traced black hole. Each scroll step is one layer of the system;
+   text lives in the dark sky on the left (the shader dims the disk there), the hole stays on the right, the
+   items of each layer orbit the disk, and the last layer is seen from above, inside the photon ring. */
+:root{
+  --espaco:#0D0D0D;
+  --texto:#ECEAE5;
+  --bege:#B9BBB8;
+  --apagado:#8A8E90;
+  --laranja:#E9B872;
+  --ouro:#F4D9A8;
+  --fio:rgba(200,204,206,.16);
+  --largo:"Lexend Zetta","Helvetica Neue",Arial,sans-serif;
+  --display:"Lexend","Helvetica Neue",Arial,sans-serif;
+  --corpo:"Nunito Sans","Helvetica Neue",Arial,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--espaco)}
+body{color:var(--texto); font-family:var(--corpo); font-size:16px; line-height:1.6; -webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--display); margin:0; text-wrap:balance; font-weight:400}
+p{margin:0}
+a{color:inherit}
+a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-offset:4px}
+.rotulo-cena{font-family:var(--corpo); font-size:11px; font-weight:700; letter-spacing:.32em; text-transform:uppercase; color:var(--bege)}
+.rotulo-cena b{color:var(--laranja); font-weight:700; margin-right:10px}
+
+/* sky */
+.ceu{position:fixed; inset:0; z-index:0; background:var(--espaco)}
+.ceu canvas{display:block; width:100%; height:100%}
+.ceu .reserva{position:absolute; inset:0; background:radial-gradient(ellipse 34% 12% at 70% 52%, rgba(246,199,126,.5), rgba(235,89,57,.15) 55%, transparent 75%), radial-gradient(circle at 70% 50%, #000 0 7%, rgba(255,226,176,.85) 7.4%, rgba(246,199,126,.2) 9%, transparent 22%)}
+.satelites{position:absolute; inset:0; pointer-events:none; overflow:hidden}
+.sat{position:absolute; left:0; top:0; text-shadow:0 0 3px #000, 0 0 8px #000, 0 0 16px #000; display:flex; align-items:center; gap:8px; white-space:nowrap; font-family:var(--corpo); font-size:11.5px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--texto); opacity:0; will-change:transform,opacity; text-shadow:0 0 12px #000, 0 0 4px #000}
+.sat::before{content:""; width:6px; height:6px; border-radius:50%; background:var(--laranja); box-shadow:0 0 12px var(--laranja)}
+
+/* chrome */
+.topo{position:fixed; z-index:20; top:0; left:0; right:0; background:linear-gradient(rgba(4,4,5,.94) 0%, rgba(4,4,5,.7) 55%, rgba(4,4,5,0) 100%); padding-bottom:30px !important; display:flex; justify-content:space-between; align-items:center; gap:16px;
+  padding-top:calc(22px + env(safe-area-inset-top, 0px)); padding-bottom:12px;
+  padding-left:max(24px, env(safe-area-inset-left, 0px)); padding-right:max(24px, env(safe-area-inset-right, 0px)); pointer-events:none}
+.topo > *{pointer-events:auto}
+.marca{font-family:var(--largo); font-weight:300; font-size:13px; letter-spacing:.12em; text-transform:uppercase; text-decoration:none; color:var(--texto)}
+.marca span{color:var(--laranja)}
+.direita-topo{display:flex; flex-direction:column; align-items:flex-end; gap:10px}
+.teclas{display:none; align-items:center; gap:6px; margin:0; font-size:10.5px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:var(--bege); text-shadow:0 0 3px #000, 0 0 10px #000; transition:opacity .8s ease}
+.teclas span{margin-left:6px}
+.teclas kbd{font-family:var(--corpo); font-size:12px; color:var(--texto); min-width:22px; height:22px; display:inline-flex; align-items:center; justify-content:center; border-radius:5px; box-shadow:0 0 0 1px rgba(244,217,168,.45), 0 0 12px rgba(244,217,168,.15)}
+.jornada.com-lente .teclas{display:flex}
+.teclas.some{opacity:0; pointer-events:none}
+.som{font-family:var(--corpo); font-size:11px; font-weight:700; letter-spacing:.28em; text-transform:uppercase; color:var(--bege); background:none; border:0; padding:6px 0; cursor:pointer}
+.som i{font-style:normal; color:var(--apagado)}
+.som[aria-pressed="true"] i{color:var(--laranja)}
+.medidor, .distancia, .som, .marca{text-shadow:0 0 3px #000, 0 0 10px #000}
+.medidor{position:fixed; z-index:20; right:max(24px, env(safe-area-inset-right, 0px)); bottom:calc(22px + env(safe-area-inset-bottom, 0px)); display:none; flex-direction:column; align-items:flex-end; gap:8px; font-size:10.5px; font-weight:700; letter-spacing:.24em; text-transform:uppercase; color:var(--apagado)}
+.medidor .num{font-family:var(--display); font-size:22px; letter-spacing:0; color:var(--texto); font-variant-numeric:tabular-nums}
+.medidor .num span{color:var(--apagado); font-size:13px; margin-left:4px}
+.medidor .barra{width:120px; height:1px; background:var(--fio); position:relative; overflow:hidden}
+.medidor .barra i{position:absolute; left:0; top:0; bottom:0; width:0; background:var(--laranja)}
+.talos{position:fixed; z-index:20; left:max(24px, env(safe-area-inset-left, 0px)); top:calc(54px + env(safe-area-inset-top, 0px)); margin:0; display:none; align-items:baseline; gap:10px; font-size:11.5px; letter-spacing:.06em; color:var(--bege); text-shadow:0 0 3px #000, 0 0 10px #000; max-width:min(520px, 70vw)}
+.talos b{font-family:var(--largo); font-weight:300; font-size:10.5px; letter-spacing:.28em; color:var(--laranja)}
+.talos i{display:inline-block; width:7px; height:12px; background:var(--laranja); opacity:.8; animation:piscar 1s steps(2) infinite; transform:translateY(2px)}
+@keyframes piscar{50%{opacity:0}}
+.jornada .talos{display:flex}
+@media (max-width:899px){ .talos{display:flex; top:calc(60px + env(safe-area-inset-top, 0px)); bottom:auto; font-size:11px} }
+@media (prefers-reduced-motion:reduce){ .talos i{animation:none} }
+.distancia{position:fixed; z-index:20; left:max(24px, env(safe-area-inset-left, 0px)); bottom:calc(22px + env(safe-area-inset-bottom, 0px)); font-size:10.5px; font-weight:700; letter-spacing:.24em; text-transform:uppercase; color:var(--apagado); display:none}
+.distancia b{color:var(--texto); font-weight:700; font-variant-numeric:tabular-nums; margin:0 6px}
+.distancia p + p{margin-top:6px}
+
+/* scenes: in flow by default (no script, phones, reduced motion); fixed full-screen stages in journey mode */
+.trilho{position:relative; z-index:3}
+.cena{min-height:100vh; display:flex; flex-direction:column; justify-content:flex-start; gap:22px; position:relative;
+  padding-block:110px 90px; padding-left:max(24px, env(safe-area-inset-left, 0px)); padding-right:max(24px, env(safe-area-inset-right, 0px))}
+.cena > *{max-width:600px}
+.jornada .cena{position:fixed; inset:0; min-height:0; padding-block:96px 132px; padding-left:max(7vw, env(safe-area-inset-left, 0px)); padding-right:55vw; opacity:0; visibility:hidden; will-change:transform,opacity,clip-path,filter}
+.jornada .cena > *{max-width:none}
+.jornada .cena.viva{visibility:visible}
+.cena::before,.cena::after{content:""; flex:1 1 0; min-height:0}
+.jornada .cena{padding-top:118px !important}
+.filme{display:flex; gap:20px; overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:8px}
+.filme figure{margin:0; flex:none; width:82%; scroll-snap-align:start; display:flex; flex-direction:column; gap:8px}
+.filme img{display:block; width:100%; height:auto; border-radius:10px; box-shadow:0 0 0 1px rgba(244,217,168,.22), 0 24px 50px -20px #000}
+.filme figcaption,.nota-telas{font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--apagado)}
+.jornada .cena.tras{padding-right:62vw}
+.jornada .cena.tras::after{flex:0 0 0}
+.frase-tempo{font-family:var(--largo); font-weight:200; text-transform:uppercase; letter-spacing:.05em; line-height:1.25; font-size:clamp(22px,2.5vw,40px); color:var(--ouro); min-height:2.6em; transition:opacity .5s ease; text-shadow:0 0 30px rgba(244,217,168,.25)}
+.contador{display:flex; flex-direction:column; gap:6px}
+.contador b{font-family:var(--largo); font-weight:200; font-size:clamp(24px,2.7vw,44px); line-height:1.1; color:var(--texto); font-variant-numeric:tabular-nums; letter-spacing:.02em}
+.contador span{font-size:11px; font-weight:700; letter-spacing:.24em; text-transform:uppercase; color:var(--laranja)}
+.jornada .cena.galeria{padding-right:7vw}
+.jornada .cena.galeria::before{flex:0 0 0}
+.jornada .cena.galeria > .titulo{max-width:40vw}
+.jornada .filme{position:absolute; left:7vw; bottom:118px; overflow:visible; width:max-content; gap:36px; will-change:transform; padding:0}
+.jornada .filme figure{width:min(34vw, 560px)}
+.jornada .nota-telas{position:absolute; left:7vw; bottom:84px}
+.palavra{display:none}
+.jornada .palavra{display:block; position:fixed; left:0; top:50%; pointer-events:none; font-family:var(--largo); font-weight:300; text-transform:uppercase; font-size:clamp(90px,14vw,230px); line-height:.8; letter-spacing:-.02em; color:transparent; -webkit-text-stroke:1px rgba(244,217,168,.42); white-space:nowrap; will-change:transform,opacity; max-width:none}
+.jornada .palavra::before,.jornada .palavra::after{content:attr(data-eco); position:absolute; left:0; top:0; -webkit-text-stroke:1px rgba(244,217,168,.22)}
+.jornada .palavra::before{transform:translateY(.12em)}
+.jornada .palavra::after{transform:translateY(.24em); -webkit-text-stroke-color:rgba(244,217,168,.1)}
+
+/* type blocks */
+.titulo{font-size:clamp(30px,3.4vw,52px); font-weight:300; line-height:1.1; letter-spacing:-.005em; color:var(--texto)}
+.titulo em{font-style:normal; color:var(--laranja)}
+.titulo.menor{font-size:clamp(28px,3vw,44px)}
+.corpo{font-size:17px; color:var(--bege); max-width:34em}
+.corpo strong{color:var(--texto); font-weight:600}
+.eco{position:relative; font-family:var(--display); font-weight:800; text-transform:uppercase; line-height:.86; letter-spacing:-.01em; color:var(--texto)}
+.eco::before,.eco::after{content:attr(data-eco); position:absolute; left:0; top:0; right:0; color:transparent; -webkit-text-stroke:1px var(--laranja); pointer-events:none}
+.eco::before{transform:translateY(.13em); opacity:.55; z-index:-1}
+.eco::after{transform:translateY(.26em); opacity:.22; z-index:-2}
+.nome{font-family:var(--largo); font-weight:200; text-transform:uppercase; font-size:clamp(40px,5.6vw,88px); line-height:1.08; letter-spacing:.06em; color:var(--texto)}
+.alter{font-family:var(--largo); font-weight:200; letter-spacing:.18em; text-transform:uppercase; font-size:clamp(13px,1.1vw,16px) !important; font-size:clamp(22px,2.4vw,34px); color:var(--laranja); margin-top:14px}
+.acoes{display:flex; gap:28px; flex-wrap:wrap; align-items:center}
+.acao{font-family:var(--display); font-weight:600; font-size:17px; text-decoration:none; color:var(--texto); background:none; border:0; padding:0 0 6px; cursor:pointer;
+  background-image:linear-gradient(var(--laranja), var(--laranja)); background-size:100% 1px; background-repeat:no-repeat; background-position:0 100%; transition:background-size .6s cubic-bezier(.16,1,.3,1)}
+.acao:hover{background-size:30% 1px}
+.acao.calma{color:var(--bege); background-image:linear-gradient(var(--fio), var(--fio))}
+.dica{display:none; font-size:11px; font-weight:700; letter-spacing:.24em; text-transform:uppercase; color:var(--apagado); align-items:center; gap:10px}
+.com-lente .dica{display:flex}
+.dica i{width:12px; height:12px; border-radius:50%; background:#050505; box-shadow:0 0 0 1px rgba(255,226,176,.8), 0 0 10px rgba(246,199,126,.6)}
+
+/* about */
+.pessoa{display:flex; align-items:center; gap:26px}
+.foto{flex:none; width:clamp(110px,9vw,148px); aspect-ratio:1; border-radius:50%; overflow:hidden; box-shadow:0 0 0 1px rgba(246,199,126,.55), -18px 0 40px -10px rgba(235,89,57,.35), 14px 0 50px -12px rgba(246,199,126,.45)}
+.foto img{width:100%; height:100%; object-fit:cover; display:block; filter:saturate(.85) contrast(1.05)}
+.linhas{display:flex; flex-direction:column}
+.linhas div{display:flex; justify-content:space-between; gap:18px; flex-wrap:wrap; padding:10px 0; border-bottom:1px solid var(--fio); font-size:15px; color:var(--bege)}
+.linhas div b{color:var(--texto); font-weight:600}
+
+/* services as rows (minhpham "what i do") */
+.servicos{list-style:none; margin:0; padding:0; display:flex; flex-direction:column}
+.servicos li{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:24px; align-items:baseline; padding:13px 0; border-bottom:1px solid var(--fio)}
+.servicos h3{font-size:clamp(21px,1.9vw,28px); font-weight:300}
+.servicos p{font-size:14.5px; color:var(--bege); line-height:1.5}
+
+/* projects with prints */
+.linhas-proj{list-style:none; margin:0; padding:0; display:flex; flex-direction:column}
+.linhas-proj li{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 16px; padding:10px 0; border-bottom:1px solid var(--fio)}
+.linhas-proj h3{font-size:19px; font-weight:600}
+.linhas-proj .st{font-size:10px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:var(--laranja); align-self:center}
+.linhas-proj .st.calmo{color:var(--apagado)}
+.linhas-proj p{grid-column:1 / -1; font-size:13.5px; color:var(--bege); line-height:1.45}
+.tela{margin:0; display:flex; flex-direction:column; gap:10px; perspective:1200px}
+.tela img{display:block; width:100%; max-width:400px; height:auto; border-radius:10px; transform:rotateY(9deg) rotateX(2deg); transform-origin:left center;
+  box-shadow:0 30px 60px -20px rgba(0,0,0,.9), 0 0 0 1px rgba(246,199,126,.25), 24px 0 60px -30px rgba(246,199,126,.35)}
+.tela figcaption{font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--apagado)}
+
+/* skills */
+.skills{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:24px 36px}
+.skills h3{font-size:12px; font-weight:700; letter-spacing:.24em; text-transform:uppercase; color:var(--laranja); font-family:var(--corpo); margin-bottom:8px}
+.skills ul{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px}
+.skills li{font-family:var(--display); font-size:16px; font-weight:300; color:var(--texto); line-height:1.3}
+.skills li span{display:block; font-family:var(--corpo); font-size:12.5px; font-weight:400; color:var(--apagado)}
+
+/* method */
+.etapas{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; counter-reset:e}
+.etapas li{counter-increment:e; display:grid; grid-template-columns:58px minmax(0,1fr); gap:14px; padding:14px 0; border-bottom:1px solid var(--fio)}
+.etapas li::before{content:"0" counter(e); font-family:var(--largo); font-size:20px; font-weight:200; color:var(--laranja); line-height:1}
+.etapas h3{font-size:20px; font-weight:600}
+.etapas p{font-size:14.5px; color:var(--bege)}
+
+/* standard and price: numbers, not slogans */
+.total-provas{display:flex; align-items:baseline; gap:16px; margin:0}
+.total-provas b{font-family:var(--largo); font-weight:200; font-size:clamp(40px,4.4vw,68px); color:var(--laranja); line-height:1}
+.total-provas span{font-size:14px; color:var(--bege); max-width:24em}
+.provas{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); column-gap:28px}
+.provas div{display:grid; grid-template-columns:74px minmax(0,1fr); gap:12px; align-items:baseline; padding:9px 0; border-bottom:1px solid var(--fio)}
+.provas b{font-family:var(--largo); font-size:clamp(22px,1.9vw,30px); font-weight:200; color:var(--laranja); line-height:1; font-variant-numeric:tabular-nums}
+.provas span{font-size:13px; line-height:1.4; color:var(--bege)}
+
+/* hire */
+.formas{display:flex; flex-direction:column; gap:26px}
+.forma h3{font-size:clamp(26px,2.6vw,36px); font-weight:600}
+.forma h3 small{font-family:var(--corpo); font-size:11px; font-weight:700; letter-spacing:.24em; text-transform:uppercase; color:var(--laranja); display:block; margin-bottom:6px}
+.forma p{font-size:15.5px; color:var(--bege); margin-top:6px; max-width:36em}
+
+/* horizon */
+.cena.horizonte{align-items:center; text-align:center}
+.jornada .cena.horizonte{padding-left:max(24px, env(safe-area-inset-left, 0px)); padding-right:max(24px, env(safe-area-inset-right, 0px))}
+.pergunta{font-family:var(--largo); font-weight:200; text-transform:uppercase; letter-spacing:.04em; line-height:1.15; font-size:clamp(28px,3.8vw,60px); max-width:14em}
+.pergunta em{font-style:normal; color:var(--laranja)}
+.email{display:flex; flex-direction:column; align-items:center; gap:12px}
+.email .end{font-family:var(--display); font-weight:500; font-size:clamp(20px,2.6vw,34px); color:var(--texto); text-decoration:none; overflow-wrap:anywhere}
+.email .end:hover{color:var(--ouro)}
+.aviso{font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--apagado); min-height:1.4em}
+.sigla{font-size:10.5px; font-weight:700; letter-spacing:.24em; text-transform:uppercase; color:var(--bege); margin-top:8px}
+.ajustes{font-family:var(--corpo); font-size:12px; letter-spacing:.06em; color:var(--apagado); margin-top:6px}
+.redes{display:flex; gap:18px; justify-content:center; flex-wrap:wrap; margin-top:10px}
+.redes a{display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:var(--texto); font-size:11px; font-weight:700; letter-spacing:.22em; text-transform:uppercase; padding:10px 18px 10px 12px; border-radius:999px; box-shadow:0 0 0 1px var(--fio); transition:color .3s, box-shadow .3s}
+.redes a:hover{color:var(--ouro); box-shadow:0 0 0 1px rgba(244,217,168,.6), 0 0 22px rgba(244,217,168,.25)}
+.redes svg{flex:none}
+.rodape{font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--apagado); margin-top:20px}
+
+/* lens: dark, a thin ring of light, soft edge; the alter ego's words sit exactly under the visible ones */
+.lente{position:relative; display:block}
+.lente > .face{display:block;
+  -webkit-mask-image:radial-gradient(circle var(--r, 0px) at var(--mx, -999px) var(--my, -999px), transparent calc(100% - 14px), #000 100%);
+  mask-image:radial-gradient(circle var(--r, 0px) at var(--mx, -999px) var(--my, -999px), transparent calc(100% - 14px), #000 100%)}
+.lente > .verso{position:absolute; inset:0; display:block; overflow:visible; background:none; color:var(--ouro); text-shadow:0 0 18px rgba(246,199,126,.35);
+  -webkit-mask-image:radial-gradient(circle var(--r, 0px) at var(--mx, -999px) var(--my, -999px), #000 calc(100% - 14px), transparent 100%);
+  mask-image:radial-gradient(circle var(--r, 0px) at var(--mx, -999px) var(--my, -999px), #000 calc(100% - 14px), transparent 100%);
+  pointer-events:none}
+.lente > .verso em{color:var(--laranja); font-style:normal}
+.cursor{position:fixed; left:0; top:0; z-index:60; width:14px; height:14px; margin:-7px 0 0 -7px; border-radius:50%; border:1px solid rgba(255,226,176,.85); pointer-events:none; opacity:0;
+  transition:width .5s cubic-bezier(.16,1,.3,1), height .5s cubic-bezier(.16,1,.3,1), margin .5s cubic-bezier(.16,1,.3,1), box-shadow .5s, background-color .2s}
+.com-lente .cursor{opacity:1}
+.com-lente, .com-lente a, .com-lente button{cursor:none}
+.cursor.aberto{width:240px; height:240px; margin:-120px 0 0 -120px; box-shadow:0 0 18px 2px rgba(246,199,126,.45), inset 0 0 22px rgba(246,199,126,.25)}
+.cursor.link{width:8px; height:8px; margin:-4px 0 0 -4px; background-color:var(--laranja); border-color:var(--laranja)}
+
+/* phones and portrait tablets: the sky fills the whole screen, the hole sits in the upper part and the text
+   scrolls in its own lower window (the shader darkens that area) */
+@media (max-width:899px){
+  .trilho{position:fixed; left:0; right:0; top:40vh; top:40dvh; bottom:0; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
+    -webkit-mask-image:linear-gradient(transparent 0, #000 64px); mask-image:linear-gradient(transparent 0, #000 64px)}
+  .cena{min-height:0; padding-block:64px 40px; gap:18px}
+  .cena.horizonte{padding-bottom:80px}
+  .skills,.servicos li{grid-template-columns:minmax(0,1fr)}
+  .servicos li{gap:4px}
+  .provas{grid-template-columns:minmax(0,1fr)}
+  .provas div{grid-template-columns:62px minmax(0,1fr)}
+  .nome{font-size:clamp(26px,8.2vw,40px)}
+  .pergunta{font-size:clamp(22px,6.4vw,32px)}
+  .pessoa{flex-direction:column; align-items:flex-start}
+  .tela img{transform:none}
+  .topo{background:linear-gradient(rgba(4,4,5,.7), rgba(4,4,5,0))}
+}
+@media (min-width:900px){
+  .jornada .medidor{display:flex}
+  .jornada .distancia{display:block}
+}
+@media (prefers-reduced-motion:reduce){
+  .eco::before,.eco::after{display:none}
+}
+</style>
+
+<div class="ceu" id="ceu" aria-hidden="true">
+  <div class="reserva" id="reserva"></div>
+  <div class="satelites" id="satelites"></div>
+</div>
+<div class="cursor" id="cursor" aria-hidden="true"></div>
+
+<header class="topo">
+  <a class="marca" href="#inicio" data-ir="0">Thiago Alves<span>.</span></a>
+  <div class="direita-topo">
+    <button class="som" id="som" type="button" aria-pressed="false">Som <i>desligado</i></button>
+    <p class="teclas" id="teclas"><kbd>&#8593;</kbd><kbd>&#8595;</kbd><span>Use as setas para navegar pela jornada</span></p>
+  </div>
+</header>
+
+<div class="medidor" id="medidor" aria-hidden="true">
+  <p class="num"><b id="mNum">00</b><span>/ 11</span></p>
+  <p id="mNome">Espa&#231;o</p>
+  <p class="barra"><i id="mBarra"></i></p>
+</div>
+<p class="talos" id="talos" aria-live="polite"><b>TALOS</b><span id="talosTxt">online. Iniciando aproxima&#231;&#227;o.</span><i></i></p>
+<div class="distancia" id="distancia"><p>Dist&#226;ncia do horizonte<b id="raios">35,0</b><span id="unidade">raios</span></p><p>1 hora aqui<b id="dilata">1,01</b>horas l&#225; fora</p></div>
+
+<main class="trilho" id="trilho">
+
+  <section class="cena" id="inicio" data-nome="Espa&#231;o">
+    <p class="rotulo-cena">Arquitetura de sistemas &#183; Vit&#243;ria &#8211; ES &#183; Miss&#227;o em curso</p>
+    <div>
+      <h1 class="nome lente"><span class="face">Thiago Alves</span><span class="verso" aria-hidden="true">Talos</span></h1>
+      <p class="alter">TALOS</p>
+      <p class="sigla">Tecnologia &#183; Automa&#231;&#227;o &#183; L&#243;gica &#183; Orquestra&#231;&#227;o &#183; Sistemas</p>
+      <p class="ajustes">Configura&#231;&#227;o atual: honestidade 100% &#183; prazo 100% &#183; humor 75%</p>
+    </div>
+    <p class="corpo">Arquiteto multiagente. Projeto, desenvolvo e sustento sistemas web para empresas que exigem rigor t&#233;cnico. <strong>Arquitetura, decis&#245;es e responsabilidade t&#233;cnica s&#227;o minhas.</strong></p>
+    <div class="acoes">
+      <a class="acao" href="#horizonte" data-ir="11">Solicitar diagn&#243;stico</a>
+      <a class="acao calma" href="#quem" data-ir="1">Descer at&#233; o horizonte</a>
+    </div>
+    <p class="dica"><i></i>Passe o cursor sobre o nome</p>
+  </section>
+
+  <section class="cena" id="quem" data-nome="Quem sou">
+    <p class="palavra" data-eco="Thiago" aria-hidden="true">Thiago</p>
+    <p class="rotulo-cena"><b>01</b>Quem sou</p>
+    <div class="pessoa">
+      <div class="foto"><img src="thiago.jpg" alt="Thiago Alves numa imers&#227;o do G4" width="640" height="640"></div>
+      <h2 class="titulo">Prazer, Thiago.</h2>
+    </div>
+    <p class="corpo lente"><span class="face">Sou de Vit&#243;ria &#8211; ES e lidero a tecnologia de IA de uma empresa do setor de petr&#243;leo e g&#225;s. Projeto cada sistema antes da primeira linha de c&#243;digo, defino as regras de neg&#243;cio e assumo a responsabilidade t&#233;cnica pelo que entra em produ&#231;&#227;o.</span><span class="verso" aria-hidden="true">TALOS &#233; o meu m&#233;todo de trabalho: agentes de IA executam sob supervis&#227;o, com testes e auditoria em cada etapa, enquanto a arquitetura, os crit&#233;rios de aceite e a responsabilidade t&#233;cnica permanecem comigo.</span></p>
+    <div class="linhas">
+      <div><span><b>Imers&#245;es G4</b> &#183; G4 Sprints</span><span>Gest&#227;o e crescimento</span></div>
+      <div><span><b>Viver de IA</b> &#183; forma&#231;&#245;es em IA aplicada</span><span>IA e automa&#231;&#227;o</span></div>
+    </div>
+  </section>
+
+  <section class="cena" id="construo" data-nome="O que construo">
+    <p class="palavra" data-eco="Sistemas" aria-hidden="true">Sistemas</p>
+    <p class="rotulo-cena"><b>02</b>O que eu construo</p>
+    <ul class="servicos">
+      <li><h3>CRM com IA</h3><p>Leads qualificados e priorizados, com funil por fases.</p></li>
+      <li><h3>Atendimento</h3><p>Agente no WhatsApp que responde, filtra e encaminha.</p></li>
+      <li><h3>Pain&#233;is</h3><p>Vendas, finan&#231;as, obras e redes numa tela s&#243;.</p></li>
+      <li><h3>ERP</h3><p>Compras, estoque, al&#231;adas e confer&#234;ncia de notas.</p></li>
+      <li><h3>Sites</h3><p>Landing pages e sistemas internos com login por cargo.</p></li>
+      <li><h3>Diagn&#243;stico</h3><p>O gargalo real, com n&#250;mero, antes de qualquer proposta.</p></li>
+    </ul>
+  </section>
+
+  <section class="cena" id="projetos" data-nome="Petr&#243;leo e g&#225;s">
+    <p class="palavra" data-eco="Energia" aria-hidden="true">Energia</p>
+    <p class="rotulo-cena"><b>03</b>Projetos &#183; Petr&#243;leo e g&#225;s</p>
+    <h2 class="titulo menor">Sistemas pr&#243;prios em opera&#231;&#227;o numa empresa do setor de petr&#243;leo e g&#225;s.</h2>
+    <ul class="linhas-proj">
+      <li><h3>ERP corporativo</h3><span class="st">Em uso</span><p>Compras de ponta a ponta, com al&#231;ada e nota conferida em tr&#234;s vias. Mais de 700 testes automatizados.</p></li>
+      <li><h3>Suprimentos</h3><span class="st">Em uso</span><p>4.968 fornecedores e 1.519 produtos. 33 falhas de l&#243;gica achadas antes de subir.</p></li>
+      <li><h3>Intranet &#183; CRM &#183; Pain&#233;is</h3><span class="st">Em uso</span><p>Intranet pr&#243;pria, CRM com 255 empresas e 431 neg&#243;cios, pain&#233;is e 17 verifica&#231;&#245;es de seguran&#231;a.</p></li>
+    </ul>
+  </section>
+
+  <section class="cena" id="produtos" data-nome="Produtos">
+    <p class="palavra" data-eco="Produtos" aria-hidden="true">Produtos</p>
+    <p class="rotulo-cena"><b>04</b>Projetos &#183; Produtos pr&#243;prios</p>
+    <h2 class="titulo menor">Produtos pr&#243;prios, do conceito &#224; opera&#231;&#227;o.</h2>
+    <ul class="linhas-proj">
+      <li><h3>Aurea</h3><span class="st">No ar</span><p>Plataforma por assinatura para cl&#237;nicas de est&#233;tica: agenda, ficha, Pix e CRM.</p></li>
+      <li><h3>OPUS Core</h3><span class="st">No ar</span><p>Gest&#227;o da opera&#231;&#227;o: projetos, tarefas, oportunidades, clientes e compradores, com v&#225;rias unidades de neg&#243;cio.</p></li>
+      <li><h3>FinanceAI</h3><span class="st">Pronto</span><p>ERP financeiro com um CFO digital no WhatsApp.</p></li>
+      <li><h3>NEXO B2B</h3><span class="st">No ar</span><p>Site e opera&#231;&#227;o comercial de uma consultoria que leva fornecedores at&#233; as grandes compradoras.</p></li>
+      <li><h3>CRM imobili&#225;rio &#183; Estoque &#183; Rotativo</h3><span class="st">Pronto</span><p>Funil para corretores, reposi&#231;&#227;o autom&#225;tica de estoque e estacionamento pago por Pix.</p></li>
+    </ul>
+  </section>
+
+  <section class="cena galeria" id="telas" data-nome="Telas">
+    <p class="palavra" data-eco="Telas" aria-hidden="true">Telas</p>
+    <p class="rotulo-cena"><b>05</b>Telas no ar</p>
+    <h2 class="titulo menor">Sistemas em produ&#231;&#227;o.</h2>
+    <div class="filme" id="filme">
+      <figure><img src="print-opus-inicio.jpg" alt="OPUS Core, painel inicial" width="1200" height="750" decoding="async"><figcaption>OPUS Core &#183; In&#237;cio</figcaption></figure>
+      <figure><img src="print-opus-negocios-funil.jpg" alt="OPUS Core, funil de neg&#243;cios" width="1200" height="750" decoding="async"><figcaption>OPUS Core &#183; Neg&#243;cios</figcaption></figure>
+      <figure><img src="print-aurea-lp.jpg" alt="Aurea, p&#225;gina de vendas" width="1200" height="750" decoding="async"><figcaption>Aurea &#183; P&#225;gina de vendas</figcaption></figure>
+      <figure><img src="print-nexo-site.jpg" alt="NEXO B2B, site" width="1200" height="750" decoding="async"><figcaption>NEXO B2B &#183; Site</figcaption></figure>
+      <figure><img src="print-aurea-hoje.jpg" alt="Aurea, tela Hoje" width="1200" height="750" decoding="async"><figcaption>Aurea &#183; Hoje</figcaption></figure>
+      <figure><img src="print-nexo-metodo.jpg" alt="NEXO B2B, m&#233;todo" width="1200" height="750" decoding="async"><figcaption>NEXO B2B &#183; M&#233;todo</figcaption></figure>
+      <figure><img src="print-opus-projeto-quadro.jpg" alt="OPUS Core, quadro de um projeto" width="1200" height="750" decoding="async"><figcaption>OPUS Core &#183; Projeto</figcaption></figure>
+      <figure><img src="print-aurea-agenda.jpg" alt="Aurea, agenda da semana" width="1200" height="750" decoding="async"><figcaption>Aurea &#183; Agenda</figcaption></figure>
+      <figure><img src="print-erp.jpg" alt="ERP, pedido de compra" width="1200" height="750" decoding="async"><figcaption>ERP &#183; Pedido de compra</figcaption></figure>
+      <figure><img src="print-aurea-estoque.jpg" alt="Aurea, estoque" width="1200" height="750" decoding="async"><figcaption>Aurea &#183; Estoque</figcaption></figure>
+    </div>
+    <p class="nota-telas">Telas reais, com dados de demonstra&#231;&#227;o ou de teste.</p>
+  </section>
+
+  <section class="cena" id="skills" data-nome="Skills">
+    <p class="palavra" data-eco="Skills" aria-hidden="true">Skills</p>
+    <p class="rotulo-cena"><b>06</b>Skills profissionais</p>
+    <div class="skills">
+      <div><h3>Desenvolvimento</h3><ul>
+        <li>Sistemas sob medida (ERP, CRM, pain&#233;is)</li>
+        <li>Sites e landing pages</li>
+        <li>Aplicativos web e mobile</li>
+        <li>Integra&#231;&#245;es entre sistemas e APIs</li>
+        <li>Migra&#231;&#227;o de dados</li>
+        <li>Otimiza&#231;&#227;o de desempenho</li>
+      </ul></div>
+      <div><h3>Infraestrutura e seguran&#231;a</h3><ul>
+        <li>Gest&#227;o de banco de dados</li>
+        <li>Gest&#227;o de servidor em nuvem</li>
+        <li>Ciberseguran&#231;a e controle de acesso</li>
+        <li>Logs de auditoria e backup</li>
+        <li>Suporte e manuten&#231;&#227;o</li>
+      </ul></div>
+      <div><h3>IA e automa&#231;&#227;o</h3><ul>
+        <li>Orquestra&#231;&#227;o de agentes de IA (multiagente)</li>
+        <li>Automa&#231;&#227;o de processos</li>
+        <li>Otimiza&#231;&#227;o para buscas por IA</li>
+      </ul></div>
+      <div><h3>Marketing e vendas</h3><ul>
+        <li>Google Search (SEO e an&#250;ncios)</li>
+        <li>Meta Ads</li>
+        <li>An&#225;lise de cliques e m&#233;tricas</li>
+        <li>Cria&#231;&#227;o de conte&#250;do e v&#237;deos</li>
+        <li>Identidade visual e design de interfaces</li>
+        <li>Funil de vendas e prospec&#231;&#227;o</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section class="cena" id="metodo" data-nome="M&#233;todo">
+    <p class="palavra" data-eco="M&#233;todo" aria-hidden="true">M&#233;todo</p>
+    <p class="rotulo-cena"><b>07</b>Como o TALOS trabalha</p>
+    <h2 class="titulo menor">Diagn&#243;stico, arquitetura, constru&#231;&#227;o e sustenta&#231;&#227;o.</h2>
+    <ol class="etapas">
+      <li><div><h3>Diagn&#243;stico</h3><p>Levantamento da opera&#231;&#227;o e medi&#231;&#227;o dos gargalos: volumes, fluxos de aprova&#231;&#227;o e pontos de falha.</p></div></li>
+      <li><div><h3>Arquitetura</h3><p>Modelagem completa antes do desenvolvimento: regras de neg&#243;cio, perfis de acesso e estrutura de dados.</p></div></li>
+      <li><div><h3>Constru&#231;&#227;o validada</h3><p>Desenvolvimento multiagente sob supervis&#227;o, com testes automatizados e auditoria independente em cada regra.</p></div></li>
+      <li><div><h3>Implanta&#231;&#227;o e sustenta&#231;&#227;o</h3><p>Implanta&#231;&#227;o acompanhada, treinamento da equipe e evolu&#231;&#227;o cont&#237;nua com vers&#245;es controladas.</p></div></li>
+    </ol>
+  </section>
+
+  <section class="cena" id="padrao" data-nome="Padr&#227;o">
+    <p class="palavra" data-eco="Padr&#227;o" aria-hidden="true">Padr&#227;o</p>
+    <p class="rotulo-cena"><b>08</b>Qualidade e pre&#231;o</p>
+    <h2 class="titulo">O pre&#231;o acompanha <em>o padr&#227;o</em>.</h2>
+    <p class="corpo">O investimento reflete o padr&#227;o de engenharia aplicado em cada entrega. Todo or&#231;amento inclui:</p>
+    <p class="total-provas"><b>1.000+</b><span>verifica&#231;&#245;es automatizadas e de auditoria nos sistemas em produ&#231;&#227;o</span></p>
+    <div class="provas">
+      <div><b>700+</b><span>testes automatizados no ERP, rodando a cada mudan&#231;a</span></div>
+      <div><b>130+</b><span>verifica&#231;&#245;es aprovadas na auditoria de seguran&#231;a do ERP, sem nenhuma reprovada</span></div>
+      <div><b>90+</b><span>achados de revis&#227;o tratados antes das publica&#231;&#245;es, nenhum cr&#237;tico em aberto</span></div>
+      <div><b>30+</b><span>falhas de l&#243;gica eliminadas antes de o sistema de compras entrar no ar</span></div>
+      <div><b>20+</b><span>falhas graves corrigidas em revis&#227;o de todas as p&#225;ginas</span></div>
+      <div><b>15+</b><span>verifica&#231;&#245;es de seguran&#231;a nos sistemas desde julho</span></div>
+    </div>
+  </section>
+
+  <section class="cena" id="contratar" data-nome="Contratar">
+    <p class="palavra" data-eco="Contrato" aria-hidden="true">Contrato</p>
+    <p class="rotulo-cena"><b>09</b>Como contratar</p>
+    <h2 class="titulo menor">Modelos de contrata&#231;&#227;o.</h2>
+    <div class="formas">
+      <div class="forma"><h3><small>Contrato recorrente</small>Manuten&#231;&#227;o e gest&#227;o</h3><p>Mensalidade fixa que cobre hospedagem, seguran&#231;a, atualiza&#231;&#245;es e suporte, com cada nova funcionalidade or&#231;ada por entrega. Valores definidos ap&#243;s o diagn&#243;stico.</p></div>
+      <div class="forma"><h3><small>Projeto avulso</small>Site, landing page ou sistema</h3><p>Valor fechado por escopo. Projetos contratados junto com a sustenta&#231;&#227;o t&#234;m condi&#231;&#227;o diferenciada.</p></div>
+    </div>
+  </section>
+
+  <section class="cena tras" id="tras" data-nome="Olhe para tr&#225;s">
+    <p class="rotulo-cena"><b>10</b>Olhe para tr&#225;s</p>
+    <p class="contador"><b id="anos">1 ano</b><span id="anosUn">l&#225; fora, enquanto voc&#234; cai</span></p>
+    <p class="frase-tempo" id="fraseTempo" aria-live="polite">Cada segundo aqui s&#227;o d&#233;cadas l&#225; fora.</p>
+    <p class="corpo">Perto do horizonte, uma hora equivale a s&#233;culos l&#225; fora.</p>
+  </section>
+
+  <section class="cena horizonte" id="horizonte" data-nome="Horizonte">
+    <p class="rotulo-cena">Al&#233;m do horizonte de eventos</p>
+    <h2 class="pergunta lente"><span class="face">O que falta para <em>fechar</em>?</span><span class="verso" aria-hidden="true">Apenas sua <em>decis&#227;o</em>.</span></h2>
+    <p class="corpo">Descreva o gargalo da sua opera&#231;&#227;o. Retorno com um diagn&#243;stico e uma proposta de solu&#231;&#227;o.</p>
+    <div class="email">
+      <a class="end" id="endereco" href="mailto:thiagodias.delfino@gmail.com">thiagodias.delfino@gmail.com</a>
+      <button class="acao" id="copiar" type="button">Copiar e-mail</button>
+      <p class="aviso" id="aviso" aria-live="polite"></p>
+    </div>
+    <nav class="redes" aria-label="Redes">
+      <a href="https://wa.me/5527988871141?text=Ol%C3%A1%2C%20Thiago!%20Vi%20seu%20portf%C3%B3lio%20e%20quero%20conversar%20sobre%20um%20projeto." target="_blank" rel="noopener" aria-label="Conversar no WhatsApp"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 2.2a9.8 9.8 0 0 0-8.4 14.8L2.3 21.7l4.8-1.3A9.8 9.8 0 1 0 12 2.2z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M8.6 7.4c.3-.6.6-.6.9-.6h.6c.2 0 .5.1.6.5l.8 1.9c.1.3 0 .5-.1.7l-.5.6c-.1.2-.2.4 0 .6.6 1 1.4 1.8 2.4 2.4.2.1.4.1.6 0l.6-.7c.2-.2.4-.3.7-.2l1.9.9c.3.1.4.3.4.6 0 .6-.2 1.3-.7 1.7-.5.4-1.3.7-2.2.5-1.3-.3-2.7-1-4-2.3-1.3-1.3-2.1-2.7-2.4-4-.2-.9.1-1.8.4-2.2z" fill="currentColor"/></svg><span>WhatsApp</span></a>
+      <a href="https://www.linkedin.com/in/thiagodiasdelfino/" target="_blank" rel="noopener" aria-label="Ver o LinkedIn"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="6.3" y="10" width="2.4" height="7.5" fill="currentColor"/><circle cx="7.5" cy="7" r="1.45" fill="currentColor"/><path d="M11 10h2.3v1.1c.4-.7 1.3-1.3 2.6-1.3 2.3 0 2.8 1.5 2.8 3.4v4.3h-2.4v-3.8c0-1-.2-1.9-1.3-1.9s-1.6.8-1.6 1.9v3.8H11z" fill="currentColor"/></svg><span>LinkedIn</span></a>
+    </nav>
+    <p class="rodape">Thiago Alves &#183; TALOS &#183; Vit&#243;ria &#8211; ES &#183; 2026</p>
+  </section>
+
+</main>
+
+<script>
+(function(){
+  var botao = document.getElementById('copiar'), aviso = document.getElementById('aviso'), end = document.getElementById('endereco');
+  if (!botao) return;
+  botao.addEventListener('click', function(){
+    var texto = end.textContent.trim();
+    function selecionar(){ var r = document.createRange(); r.selectNodeContents(end); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); aviso.textContent = 'E-mail selecionado. Use Copiar do seu aparelho.'; }
+    try { navigator.clipboard.writeText(texto).then(function(){ aviso.textContent = 'E-mail copiado.'; }, selecionar); } catch (e) { selecionar(); }
+  });
+})();
+(function(){
+  // Lens cursor (fine pointers only): a small dark hole with a thin ring; inside it, the alter ego's words, slightly magnified.
+  var cursor = document.getElementById('cursor');
+  if (!cursor || !(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches)) return;
+  var lentes = Array.prototype.slice.call(document.querySelectorAll('.lente'));
+  var reduzido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.documentElement.classList.add('com-lente');
+  var mx = -500, my = -500, cx = -500, cy = -500, raio = 0, alvoR = 0, ativo = null;
+  window.addEventListener('pointermove', function(e){
+    mx = e.clientX; my = e.clientY;
+    var el = e.target.closest ? e.target.closest('.lente, a, button') : null;
+    var lente = el && el.classList.contains('lente') ? el : null;
+    cursor.classList.toggle('aberto', !!lente);
+    cursor.classList.toggle('link', !!(el && !lente));
+    ativo = lente; alvoR = lente ? 120 : 0;
+  }, { passive: true });
+  document.addEventListener('pointerleave', function(){ alvoR = 0; ativo = null; cursor.classList.remove('aberto'); });
+  function quadro(){
+    var k = reduzido ? 1 : 0.14;
+    cx += (mx - cx) * k; cy += (my - cy) * k; raio += (alvoR - raio) * (reduzido ? 1 : 0.12);
+    cursor.style.transform = 'translate(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px)';
+    for (var i = 0; i < lentes.length; i++) {
+      var l = lentes[i], v = l.querySelector('.verso');
+      if (!v) continue;
+      if (l !== ativo && raio < 1) { l.style.setProperty('--r', '0px'); continue; }
+      var r = l.getBoundingClientRect();
+      var px = cx - r.left, py = cy - r.top;
+      l.style.setProperty('--mx', px.toFixed(1) + 'px');
+      l.style.setProperty('--my', py.toFixed(1) + 'px');
+      l.style.setProperty('--r', (l === ativo ? raio : Math.max(0, raio - 40)).toFixed(1) + 'px');
+      v.style.transformOrigin = px.toFixed(1) + 'px ' + py.toFixed(1) + 'px';
+      v.style.transform = 'scale(' + (1 + 0.04 * Math.min(1, raio / 120)).toFixed(3) + ')';
+    }
+    requestAnimationFrame(quadro);
+  }
+  requestAnimationFrame(quadro);
+})();
+(function(){
+  // Sound of the black hole: a low drone made in the browser after a click; deeper and louder near the horizon.
+  var botao = document.getElementById('som');
+  if (!botao) return;
+  var ctx = null, ganho = null, oscs = [], filtro = null, ligado = false;
+  function progresso(){ var t = document.documentElement.scrollHeight - window.innerHeight; return t > 0 ? Math.min(1, Math.max(0, window.scrollY / t)) : 0; }
+  function ajustar(){
+    if (!ctx || !ligado) return;
+    var p = progresso(), agora = ctx.currentTime;
+    ganho.gain.setTargetAtTime(0.05 + 0.09 * p, agora, 0.4);
+    oscs[0].frequency.setTargetAtTime(55 - 22 * p, agora, 0.6);
+    oscs[1].frequency.setTargetAtTime(55.6 - 22 * p, agora, 0.6);
+    oscs[2].frequency.setTargetAtTime(110 - 44 * p, agora, 0.6);
+    filtro.frequency.setTargetAtTime(380 - 220 * p, agora, 0.6);
+  }
+  function criar(){
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    ctx = new AC();
+    ganho = ctx.createGain(); ganho.gain.value = 0;
+    filtro = ctx.createBiquadFilter(); filtro.type = 'lowpass'; filtro.frequency.value = 380;
+    filtro.connect(ganho); ganho.connect(ctx.destination);
+    [['sine', 55, 1], ['sine', 55.6, 0.8], ['triangle', 110, 0.18]].forEach(function(d){
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = d[0]; o.frequency.value = d[1]; g.gain.value = d[2];
+      o.connect(g); g.connect(filtro); o.start(); oscs.push(o);
+    });
+    window.addEventListener('scroll', ajustar, { passive: true });
+    return true;
+  }
+  botao.addEventListener('click', function(){
+    if (!ctx && !criar()) { botao.innerHTML = 'Som <i>indispon\u00edvel</i>'; return; }
+    ligado = !ligado;
+    if (ligado) { ctx.resume(); ajustar(); } else { ganho.gain.setTargetAtTime(0, ctx.currentTime, 0.3); }
+    botao.setAttribute('aria-pressed', ligado ? 'true' : 'false');
+    botao.innerHTML = 'Som <i>' + (ligado ? 'ligado' : 'desligado') + '</i>';
+  });
+})();
+</script>
+<script>
+(function(){
+  // Decode the gallery images one by one after load, so no frame waits on a big decode.
+  window.addEventListener('load', function(){
+    var imgs = Array.prototype.slice.call(document.querySelectorAll('.filme img, .tela img'));
+    (function proxima(i){ if (i >= imgs.length) return; var im = imgs[i]; var p = im.decode ? im.decode() : Promise.resolve(); p.catch(function(){}).then(function(){ setTimeout(function(){ proxima(i + 1); }, 60); }); })(0);
+  });
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  var raiz = document.documentElement;
+  var reduzido = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cenas = Array.prototype.slice.call(document.querySelectorAll('.cena'));
+  var N = cenas.length;
+  var PASSO = 2.6; // viewport heights of scroll per layer (slow, deliberate)
+  var PESO = cenas.map(function(c){ return c.id === 'tras' ? 6 : c.classList.contains('galeria') ? 1.6 : 1; });
+  // pieces centred on each layer: layer i owns s in [i - 0.5, i + 0.5]
+  function pedacos(){
+    var H = window.innerHeight, acc = 0, lista = [];
+    for (var i = 0; i < N; i++){
+      var a = Math.max(0, i - 0.5), b = Math.min(N - 1, i + 0.5);
+      if (b <= a) continue;
+      var px = (b - a) * PASSO * H * PESO[i];
+      lista.push({ a: a, b: b, y0: acc, y1: acc + px }); acc += px;
+    }
+    return lista;
+  }
+  function totalPx(){ var l = pedacos(); return l.length ? l[l.length - 1].y1 : 0; }
+  function sDeY(y){ var l = pedacos(); for (var k = 0; k < l.length; k++){ if (y <= l[k].y1) return l[k].a + (l[k].b - l[k].a) * Math.max(0, (y - l[k].y0)) / Math.max(1, (l[k].y1 - l[k].y0)); } return N - 1; }
+  function yDeS(s){ var l = pedacos(); for (var k = 0; k < l.length; k++){ if (s <= l[k].b) return l[k].y0 + (l[k].y1 - l[k].y0) * (s - l[k].a) / (l[k].b - l[k].a); } return totalPx(); }
+  function inicios(){ var st = []; for (var i = 0; i < N; i++) st.push(yDeS(i)); return st; }
+  window.__yCena = yDeS;
+  var trilho = document.getElementById('trilho');
+  var largo = function(){ return window.innerWidth >= 900; };
+  var jornada = false;
+
+  function modo(){
+    var quer = largo() && !reduzido;
+    if (quer === jornada) return;
+    jornada = quer;
+    raiz.classList.toggle('jornada', jornada);
+    trilho.style.height = jornada ? (totalPx() + window.innerHeight) + 'px' : '';
+    cenas.forEach(function(c){ c.style.opacity = ''; c.style.transform = ''; c.style.clipPath = ''; c.style.filter = ''; c.classList.remove('viva'); });
+  }
+  // Each layer shrinks to fit short screens, so nothing reaches the bottom readouts.
+  function caber(){
+    cenas.forEach(function(c){
+      c.style.zoom = '';
+      if (!jornada) return;
+      if (c.classList.contains('galeria')) return;
+      var cs = getComputedStyle(c), pt = parseFloat(cs.paddingTop), pb = parseFloat(cs.paddingBottom);
+      var filhos = Array.prototype.filter.call(c.children, function(e){ var p = getComputedStyle(e).position; return p !== 'fixed' && p !== 'absolute'; });
+      if (!filhos.length) return;
+      var ultimo = filhos[filhos.length - 1];
+      var conteudo = ultimo.offsetTop + ultimo.offsetHeight - filhos[0].offsetTop;
+      var disp = c.clientHeight - pt - pb;
+      if (conteudo > disp) c.style.zoom = Math.max(0.68, disp / conteudo * 0.97).toFixed(3);
+    });
+  }
+  modo(); caber();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(caber);
+  window.addEventListener('load', caber);
+  window.addEventListener('resize', function(){ modo(); caber(); if (jornada) trilho.style.height = (totalPx() + window.innerHeight) + 'px'; });
+
+  var lenis = null;
+  if (!reduzido && window.Lenis) {
+    try { lenis = new Lenis({ lerp: 0.06, smoothWheel: true, wheelMultiplier: 0.6, touchMultiplier: 0.8 }); } catch (e) { lenis = null; }
+  }
+  var alvoTecla = null, teclasEl = document.getElementById('teclas');
+  window.addEventListener('keydown', function(ev){
+    if (!jornada || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+    var t = ev.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+    var dir = (ev.key === 'ArrowDown' || ev.key === 'PageDown' || (ev.key === ' ' && !ev.shiftKey)) ? 1 : (ev.key === 'ArrowUp' || ev.key === 'PageUp' || (ev.key === ' ' && ev.shiftKey)) ? -1 : 0;
+    if (!dir) return;
+    ev.preventDefault();
+    var atualS = lerS();
+    var base = alvoTecla === null || Math.abs(alvoTecla - atualS) > 1.2 ? Math.round(atualS) : alvoTecla;
+    alvoTecla = Math.max(0, Math.min(N - 1, base + dir));
+    irPara(alvoTecla);
+    if (teclasEl) teclasEl.classList.add('some');
+  });
+  window.addEventListener('scroll', function(){ if (teclasEl && lerS() > 1.5) teclasEl.classList.add('some'); }, { passive: true });
+  function irPara(i){
+    var y;
+    if (jornada) y = inicios()[i];
+    else if (!largo()) { trilho.scrollTo({ top: cenas[i].offsetTop - 8, behavior: reduzido ? 'auto' : 'smooth' }); return; }
+    else y = cenas[i].getBoundingClientRect().top + window.scrollY;
+    var distanciaCenas = Math.abs(sDeY(y) - sDeY(window.scrollY));
+    if (lenis) lenis.scrollTo(y, { duration: Math.min(7, 1.8 + distanciaCenas * 0.9) }); else window.scrollTo({ top: y, behavior: reduzido ? 'auto' : 'smooth' });
+  }
+  document.querySelectorAll('[data-ir]').forEach(function(a){
+    a.addEventListener('click', function(ev){ ev.preventDefault(); irPara(+a.getAttribute('data-ir')); });
+  });
+
+  function lerS(){
+    var H = window.innerHeight || 1;
+    if (jornada) return Math.min(N - 1, sDeY(Math.max(0, window.scrollY)));
+    var s = 0;
+    for (var i = 0; i < N; i++) {
+      var r = cenas[i].getBoundingClientRect();
+      var linha = largo() ? H * 0.5 : H * 0.62;
+      if (r.top <= linha) s = i + Math.min(0.999, Math.max(0, (linha - r.top) / Math.max(1, r.height)));
+    }
+    return Math.min(N - 1, s);
+  }
+
+  // Layer windows never overlap: a layer is gone before the next one arrives. The leaving layer is swallowed
+  // (it shrinks and blurs toward the hole); the arriving one comes in through a diagonal cut.
+  var mNum = document.getElementById('mNum'), mNome = document.getElementById('mNome'), mBarra = document.getElementById('mBarra');
+  var raiosEl = document.getElementById('raios'), dilataEl = document.getElementById('dilata'), unidadeEl = document.getElementById('unidade');
+  var palavras = cenas.map(function(c){ return c.querySelector('.palavra'); });
+  var TALOS_DIZ = [
+    'online. Iniciando aproxima\u00e7\u00e3o.',
+    'perfil carregado. Respons\u00e1vel t\u00e9cnico identificado.',
+    'seis frentes de constru\u00e7\u00e3o mapeadas.',
+    'sistemas em opera\u00e7\u00e3o. Telemetria est\u00e1vel.',
+    'produtos pr\u00f3prios no ar.',
+    'exibindo telas em produ\u00e7\u00e3o.',
+    'compet\u00eancias verificadas.',
+    'm\u00e9todo em execu\u00e7\u00e3o: diagn\u00f3stico antes do c\u00f3digo.',
+    'padr\u00e3o de engenharia confirmado: 1.000+ verifica\u00e7\u00f5es.',
+    'honestidade 100%. Sem letras mi\u00fadas.',
+    'tempo externo acelerando. Mantenha o curso.',
+    'aguardando sua decis\u00e3o.'
+  ];
+  var talosEl = document.getElementById('talosTxt'), talosFala = -1, talosTimer = 0;
+  function talosDiz(i){
+    if (!talosEl || i === talosFala) return;
+    talosFala = i; clearInterval(talosTimer);
+    var msg = TALOS_DIZ[Math.min(i, TALOS_DIZ.length - 1)], n = 0;
+    if (reduzido) { talosEl.textContent = msg; return; }
+    talosEl.textContent = '';
+    talosTimer = setInterval(function(){ n++; talosEl.textContent = msg.slice(0, n); if (n >= msg.length) clearInterval(talosTimer); }, 28);
+  }
+  var filme = document.getElementById('filme');
+  var furoX = 0.7, furoY = 0.5, jitX = 0, jitY = 0;
+  function suave(x){ return x * x * (3 - 2 * x); }
+  function palco(s){
+    if (!jornada) return;
+    var W = window.innerWidth, H = window.innerHeight;
+    for (var i = 0; i < N; i++) {
+      var d = s - i, a = Math.abs(d), c = cenas[i];
+      var pl = c.id === 'tras' ? 0.36 : 0.2, fd = 0.44 - pl;
+      var w = a < pl ? 1 : Math.max(0, 1 - (a - pl) / fd);
+      c.classList.toggle('viva', w > 0.005);
+      if (w <= 0.005) continue;
+      c.style.opacity = suave(w).toFixed(3);
+      if (c.classList.contains('galeria') && filme) {
+        var tg = Math.max(0, Math.min(1, (d + 0.44) / 0.88));
+        var resto = Math.max(0, filme.scrollWidth - W * 0.86);
+        filme.style.transform = 'translate3d(' + (-tg * resto).toFixed(1) + 'px,0,0)';
+      }
+      if (d > 0) {
+        var e = Math.min(1, Math.max(0, (d - pl) / fd));
+        var dx = (furoX * W - W * 0.28) * 0.45 * e, dy = (furoY * H - H * 0.5) * 0.45 * e;
+        c.style.transform = 'translate3d(' + (dx + jitX).toFixed(1) + 'px,' + (dy + jitY).toFixed(1) + 'px,0) scale(' + (1 - 0.42 * e).toFixed(3) + ')';
+        c.style.transformOrigin = (furoX * 100) + '% 50%';
+        c.style.filter = e > 0.01 ? 'blur(' + (e * 7).toFixed(1) + 'px)' : 'none';
+        c.style.clipPath = 'none';
+      } else {
+        var k = Math.min(1, Math.max(0, 1 - (a - pl) / fd));
+        var topo = (1 - k) * 125;
+        c.style.transform = 'translate3d(' + jitX.toFixed(1) + 'px,' + ((1 - k) * 40 + jitY).toFixed(1) + 'px,0)';
+        c.style.filter = 'none';
+        c.style.clipPath = k >= 0.999 ? 'none' : 'polygon(0 ' + topo.toFixed(1) + '%, 100% ' + (topo - 25).toFixed(1) + '%, 100% 100%, 0 100%)';
+      }
+    }
+    // Giant echo word of each layer: drifts toward the hole and is swallowed by it.
+    for (var j = 0; j < N; j++) {
+      var p = palavras[j]; if (!p) continue;
+      var dj = s - j;
+      if (Math.abs(dj) > 0.5) { p.style.opacity = '0'; continue; }
+      var t = (dj + 0.5);
+      var x0 = W * 1.02, x1 = furoX * W;
+      var x = x0 + (x1 - x0) * suave(t);
+      var esc = 1 - 0.85 * Math.pow(t, 2.2);
+      p.style.opacity = (Math.min(1, t * 4) * (1 - Math.pow(t, 3))).toFixed(3);
+      p.style.transform = 'translate3d(' + x.toFixed(1) + 'px,-50%,0) translateX(-50%) scale(' + esc.toFixed(3) + ')';
+    }
+    var atual = Math.min(N - 1, Math.max(0, Math.round(s)));
+    talosDiz(atual);
+    if (mNum) { mNum.textContent = (atual < 10 ? '0' : '') + atual; mNome.textContent = cenas[atual].getAttribute('data-nome') || ''; mBarra.style.width = (s / (N - 1) * 100).toFixed(1) + '%'; }
+  }
+
+  // ---------- the black hole: ray traced in a fragment shader (light bends around the horizon) ----------
+  var ceu = document.getElementById('ceu'), reserva = document.getElementById('reserva');
+  var camadaSat = document.getElementById('satelites');
+  var renderer = null;
+  if (window.THREE) { try { renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false, powerPreference: 'high-performance' }); } catch (e) { renderer = null; } }
+
+  var sAlvo = lerS(), sSuave = sAlvo;
+  window.addEventListener('scroll', function(){ sAlvo = lerS(); }, { passive: true });
+  trilho.addEventListener('scroll', function(){ sAlvo = lerS(); }, { passive: true });
+
+  if (!renderer) {
+    var laco0 = function(t){ if (lenis) lenis.raf(t); sSuave += (sAlvo - sSuave) * 0.05; palco(sSuave); requestAnimationFrame(laco0); };
+    palco(sAlvo); if (!reduzido) requestAnimationFrame(laco0);
+    return;
+  }
+  raiz.classList.add('com-3d');
+  function tetoDaTela(){
+    var area = Math.max(1, window.innerWidth * window.innerHeight), dpr = window.devicePixelRatio || 1;
+    var orcamento = largo() ? 4.6e6 : 2.6e6;
+    return Math.max(1, Math.min(dpr, largo() ? 1.75 : 2.5, Math.sqrt(orcamento / area)));
+  }
+  // Never below the screen's own pixel grid (1 css px = at least 1 drawn px): sharp everywhere.
+  var TETO = tetoDaTela(), PISO = 1;
+  window.addEventListener('resize', function(){ TETO = tetoDaTela(); if (escala > TETO) { escala = TETO; pendente = true; } });
+  var escala = 1;
+  renderer.setPixelRatio(escala);
+  renderer.setClearColor(0x000000, 1);
+  ceu.insertBefore(renderer.domElement, camadaSat);
+  reserva.hidden = true;
+
+  var VERT = 'void main(){ gl_Position = vec4(position.xy, 0.0, 1.0); }';
+  var FRAG = [
+    'precision highp float;',
+    'uniform vec3 uCam; uniform mat4 uInvPV; uniform vec2 uRes; uniform float uTempo; uniform float uVeu; uniform float uVeuX; uniform float uDentro; uniform float uModo; uniform float uPassos; uniform vec3 uTerra; uniform float uTras; uniform float uEra; uniform float uBoom; uniform float uForca; uniform float uCalmo;',
+    'const float RIN = 2.6; const float ROUT = 15.0;',
+    'float perfilR(float r){ return pow(RIN / r, 0.75) * pow(max(1.0 - sqrt(RIN / r) * 0.93, 0.0), 0.25) * 2.4; }',
+    'float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }',
+    'float hash3(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }',
+    'float ruido(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);',
+    '  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y); }',
+    'float fbm(vec2 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 4; i++){ v += a * ruido(p); p *= 2.03; a *= 0.5; } return v; }',
+    'vec3 paleta(float t){ t = clamp(t, 0.0, 1.0);',
+    '  vec3 c0 = vec3(0.30, 0.08, 0.03), c1 = vec3(0.82, 0.30, 0.10), c2 = vec3(0.93, 0.55, 0.22), c3 = vec3(0.97, 0.79, 0.50), c4 = vec3(1.0, 0.97, 0.90);',
+    '  if (t < 0.25) return mix(c0, c1, t / 0.25); if (t < 0.5) return mix(c1, c2, (t - 0.25) / 0.25);',
+    '  if (t < 0.75) return mix(c2, c3, (t - 0.5) / 0.25); return mix(c3, c4, (t - 0.75) / 0.25); }',
+    'vec4 disco(vec3 p, float r, vec3 dir){',
+    '  float x = (r - RIN) / (ROUT - RIN);',
+    '  float perfil = pow(RIN / r, 0.75) * pow(max(1.0 - sqrt(RIN / r) * 0.93, 0.0), 0.25) * 2.4;',
+    '  float a = atan(p.z, p.x) + uTempo * 0.9 * pow(r, -1.5) * 3.0;',
+    '  vec2 ca = vec2(cos(a), sin(a));',
+    '  float aneis = fbm(vec2(r * 2.4, 1.3) + ca * 0.35);',
+    '  float nuvem = fbm(ca * (1.4 + r * 0.22) + vec2(r * 0.35, 7.0));',
+    '  float dens = perfil * (0.3 + 0.7 * aneis) * (0.55 + 0.65 * nuvem);',
+    '  vec3 v = normalize(vec3(-p.z, 0.0, p.x)) * sqrt(0.5 / r);',
+    '  float b2 = dot(v, v); float gam = 1.0 / sqrt(1.0 - b2);',
+    '  float g = 1.0 / (gam * (1.0 - dot(v, -dir)));',
+    '  float brilho = clamp(pow(g, 1.4), 0.55, 2.4);',
+    '  float borda = smoothstep(0.0, 0.04, x) * (1.0 - smoothstep(0.45, 1.0, x));',
+    '  float alfa = clamp(dens * 1.6 * borda, 0.0, 0.96);',
+    '  vec3 cor = paleta(perfil * 0.5 * g + 0.14) * dens * brilho * 3.3 * borda;',
+    '  return vec4(cor, alfa); }',
+    'vec3 fundo(vec3 d){',
+    '  float an = uTempo * 0.012; d = vec3(cos(an) * d.x - sin(an) * d.z, d.y, sin(an) * d.x + cos(an) * d.z);',
+    '  vec3 c = d * 170.0; vec3 id = floor(c); vec3 f = fract(c) - 0.5;',
+    '  float h = hash3(id); float e = step(0.992, h) * smoothstep(0.3, 0.0, length(f)) * (0.35 + 2.6 * pow(hash3(id + 7.0), 5.0));',
+    '  float neb = fbm(vec2(atan(d.z, d.x) * 2.0, d.y * 3.0) + 3.0) * 0.018;',
+    '  return vec3(e) * vec3(1.0, 0.94, 0.86) + vec3(0.9, 0.5, 0.35) * neb; }',
+    'float ruido3(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);',
+    '  float a1 = hash3(i), b1 = hash3(i + vec3(1.0, 0.0, 0.0)), c1 = hash3(i + vec3(0.0, 1.0, 0.0)), d1 = hash3(i + vec3(1.0, 1.0, 0.0));',
+    '  float a2 = hash3(i + vec3(0.0, 0.0, 1.0)), b2 = hash3(i + vec3(1.0, 0.0, 1.0)), c2 = hash3(i + vec3(0.0, 1.0, 1.0)), d2 = hash3(i + vec3(1.0, 1.0, 1.0));',
+    '  return mix(mix(mix(a1, b1, f.x), mix(c1, d1, f.x), f.y), mix(mix(a2, b2, f.x), mix(c2, d2, f.x), f.y), f.z); }',
+    'float fbm3(vec3 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 5; i++){ v += a * ruido3(p); p *= 2.07; a *= 0.5; } return v; }',
+    'vec4 terra(vec3 ro, vec3 rd){',
+    '  float R = 15.0; vec3 oc = ro - uTerra; float b = dot(oc, rd); float c = dot(oc, oc) - R * R; float h = b * b - c;',
+    '  vec3 cdir = normalize(uTerra - ro); float ang = acos(clamp(dot(rd, cdir), -1.0, 1.0)); float angR = asin(min(1.0, R / length(uTerra - ro)));',
+    '  vec3 dir1 = normalize(cross(cdir, vec3(0.0, 1.0, 0.0))); vec3 dir2 = cross(dir1, cdir);',
+    '  vec3 cor = vec3(0.0); float a = 0.0;',
+    '  float onda = clamp((uBoom - 0.55) / 0.45, 0.0, 1.0); float solido = 1.0 - smoothstep(0.55, 0.66, uBoom);',
+    '  vec3 sdir = normalize(cdir + dir1 * 0.3 + dir2 * 0.16); float angS = acos(clamp(dot(rd, sdir), -1.0, 1.0));',
+    '  float sr = mix(0.012, 0.5, smoothstep(0.0, 0.55, uBoom)); float someSol = 1.0 - smoothstep(0.7, 1.0, uBoom);',
+    '  if (uBoom > 0.0){',
+    '    float dentroSol = 1.0 - smoothstep(sr * 0.97, sr, angS);',
+    '    float limbo = pow(max(0.0, 1.0 - angS / sr), 0.35); float gran = dentroSol > 0.0 ? fbm(vec2(atan(rd.z, rd.x), rd.y) * 60.0 + uTempo * 0.1) : 0.5;',
+    '    vec3 corSol = mix(vec3(0.55, 0.07, 0.01), vec3(1.0, 0.5, 0.14), limbo) * (0.75 + 0.5 * gran) * 1.6;',
+    '    float coroa = exp(-max(angS - sr, 0.0) / (0.04 + sr * 0.25)) * (1.0 - dentroSol);',
+    '    cor += (corSol * dentroSol + vec3(1.0, 0.35, 0.08) * coroa * 0.9) * someSol; a = max(a, (dentroSol + coroa * 0.8) * someSol);',
+    '  }',
+    '  if (h > 0.0 && solido > 0.0){',
+    '    float t = -b - sqrt(h); vec3 p = ro + rd * t; vec3 n = normalize(p - uTerra);',
+    '    float giro = uEra * uEra * 1400.0 + uTempo * 0.04;',
+    '    vec3 q = vec3(cos(giro) * n.x - sin(giro) * n.z, n.y, sin(giro) * n.x + cos(giro) * n.z);',
+    '    float relevo = fbm3(q * 2.3 + 4.0); float firme = smoothstep(0.455, 0.485, relevo);',
+    '    vec3 base = mix(vec3(0.02, 0.08, 0.22), mix(vec3(0.09, 0.22, 0.07), vec3(0.46, 0.37, 0.21), smoothstep(0.56, 0.7, relevo)), firme);',
+    '    float nuvens = uBoom < 0.3 ? smoothstep(0.55, 0.72, fbm3(q * 3.6 + vec3(giro * 0.05, 0.0, 0.0))) * (1.0 - smoothstep(0.05, 0.3, uBoom)) : 0.0;',
+    '    base = mix(base, vec3(0.93), nuvens * 0.8);',
+    '    vec3 L = normalize(-cdir * 0.35 + dir1 * 0.8 + dir2 * 0.45); float luz = max(dot(n, L), 0.0);',
+    '    vec3 cq = q * 90.0; vec3 fq = fract(cq) - 0.5; float cidades = smoothstep(0.15, 0.0, luz) * firme * step(0.9, hash3(floor(cq))) * smoothstep(0.32, 0.05, length(fq)) * (1.0 - nuvens) * (1.0 - smoothstep(0.0, 0.2, uBoom));',
+    '    vec3 hv = normalize(L - rd); float brilhoMar = pow(max(dot(n, hv), 0.0), 70.0) * (1.0 - firme) * (1.0 - nuvens) * 0.7 * (1.0 - smoothstep(0.1, 0.3, uBoom));',
+    '    vec3 c2 = base * (0.03 + 1.1 * luz) + vec3(1.0, 0.75, 0.4) * cidades * 1.1 + vec3(1.0, 0.95, 0.85) * brilhoMar;',
+    '    float borda = pow(1.0 - max(dot(n, -rd), 0.0), 3.0); c2 += vec3(0.3, 0.55, 1.0) * borda * (0.25 + luz) * 0.8 * (1.0 - smoothstep(0.1, 0.35, uBoom));',
+    '    float calor = smoothstep(0.08, 0.45, uBoom); if (calor > 0.001){ float brasa = 1.0 + smoothstep(0.4, 0.55, uBoom) * 3.0;',
+    '    float crista = 1.0 - abs(2.0 * fbm3(q * 6.5 + 3.0) - 1.0); float crista2 = 1.0 - abs(2.0 * fbm3(q * 15.0 + 9.0) - 1.0);',
+    '    float fenda = max(smoothstep(0.86, 0.97, crista), smoothstep(0.9, 0.985, crista2) * 0.6) * smoothstep(0.1, 0.45, uBoom);',
+    '    float rugas = fbm3(q * 22.0); vec3 crosta = vec3(0.11, 0.055, 0.04) * (0.08 + 1.05 * luz) * (0.7 + 0.6 * rugas);',
+    '    vec3 lava = vec3(1.0, 0.36, 0.06) * brasa * (0.8 + 0.4 * rugas);',
+    '    vec3 queimada = mix(crosta, lava, fenda) + vec3(0.5, 0.09, 0.01) * calor * (1.0 - luz) * 0.18;',
+    '    c2 = mix(c2, queimada, calor); }',
+    '    cor = mix(cor, c2, solido); a = max(a, solido * clamp(h / (R * R * 0.006), 0.0, 1.0)); }',
+    '  if (solido > 0.0 && uBoom > 0.12){ float dp2 = sqrt(max(dot(oc, oc) - b * b, 0.0)); float brilhoQ = exp(-max(dp2 - R, 0.0) / (R * 0.12)) * step(R * 0.99, dp2) * step(b, 0.0) * smoothstep(0.12, 0.5, uBoom);',
+    '    cor += vec3(1.0, 0.33, 0.06) * brilhoQ * 0.9 * solido; a = max(a, brilhoQ * 0.7 * solido); }',
+    '  if (solido > 0.0 && uBoom < 0.35){ float dp = sqrt(max(dot(oc, oc) - b * b, 0.0)); float halo = exp(-max(dp - R, 0.0) / (R * 0.05)) * step(R * 0.995, dp) * step(b, 0.0) * (1.0 - smoothstep(0.1, 0.35, uBoom));',
+    '    cor += vec3(0.35, 0.6, 1.0) * halo * 0.55; a = max(a, halo * 0.55); }',
+    '  if (onda > 0.0){',
+    '    float some = pow(1.0 - onda, 1.2);',
+    '    float r1 = angR * (1.0 + onda * 13.0); float x1 = (ang - r1) / (angR * (0.25 + onda * 1.8)); float anel1 = exp(-x1 * x1 * 2.5) * some;',
+    '    float r2 = angR * (0.6 + onda * 6.0); float x2 = (ang - r2) / (angR * (0.2 + onda * 1.0)); float anel2 = exp(-x2 * x2 * 3.0) * some * 0.8;',
+    '    float az = atan(dot(rd, dir2), dot(rd, dir1));',
+    '    float raios = pow(fbm(vec2(az * 9.0, onda * 1.5)), 4.0) * 7.0 * (1.0 - smoothstep(angR * 0.4, r1, ang)) * some;',
+    '    float detrito = smoothstep(0.6, 0.78, fbm3(rd * 55.0 + onda * 4.0)) * step(ang, r1) * some * 1.6;',
+    '    float nucleo = exp(-ang / (angR * (0.5 + onda))) * some * 1.5;',
+    '    vec3 fogo = vec3(1.0, 0.6, 0.22) * (anel1 * 2.4 + raios + detrito) + vec3(1.0, 0.82, 0.55) * (anel2 * 2.0 + nucleo);',
+    '    cor += fogo; a = max(a, clamp(anel1 + anel2 + raios * 0.5 + detrito + nucleo, 0.0, 1.0));',
+    '  }',
+    '  float clarao = exp(-pow((uBoom - 0.57) * 13.0, 2.0)) * step(0.01, uBoom); float foco = exp(-ang / (angR * 2.2)) + 0.18;',
+    '  cor += vec3(1.0, 0.88, 0.66) * clarao * foco * 3.0; a = max(a, clamp(clarao * foco, 0.0, 1.0));',
+    '  return vec4(cor, a); }',
+    'vec3 interior(vec3 rd, vec2 uv){',
+    '  vec3 ro = vec3(0.3, 0.2, uCalmo * 0.5); float t = 0.0; float brilho = 0.0;',
+    '  for (int i = 0; i < 72; i++){',
+    '    vec3 p = ro + rd * t; vec3 q = mod(p, 2.0) - 1.0;',
+    '    float d = min(min(length(q.yz), length(q.xz)), length(q.xy)) - 0.004;',
+    '    brilho += 0.0016 / (0.0016 + d * d) * exp(-t * 0.16);',
+    '    t += max(d * 0.55, 0.018); if (t > 34.0) break;',
+    '  }',
+    '  vec3 c = vec3(1.0, 0.8, 0.52) * brilho * 0.05;',
+    '  c *= mix(0.1, 1.0, smoothstep(0.12, 0.62, length((uv - vec2(0.5, 0.52)) * vec2(1.25, 1.6))));',
+    '  return c; }',
+    'void main(){',
+    '  vec2 uv = gl_FragCoord.xy / uRes;',
+    '  vec4 alvo = uInvPV * vec4(uv * 2.0 - 1.0, 1.0, 1.0); alvo /= alvo.w;',
+    '  vec3 dir = normalize(alvo.xyz - uCam);',
+    '  vec3 pos = uCam, vel = dir;',
+    '  vec3 hh = cross(pos, vel); float h2 = dot(hh, hh);',
+    '  vec3 cor = vec3(0.0); float alfa = 0.0; bool engolido = false; float rmin = 1000.0; float vol = 0.0;',
+    '  for (int i = 0; i < 230; i++){',
+    '    if (float(i) > uPassos) break;',
+    '    float r = length(pos);',
+    '    rmin = min(rmin, r);',
+    '    if (r < 1.0){ engolido = true; break; }',
+    '    float dt = clamp(0.058 * r * r / (r + 2.0), 0.014, 3.0);',
+    '    float ay = abs(pos.y); if (ay < 1.1 && r > RIN * 0.92 && r < ROUT * 1.15){ float rr2 = max(r, RIN); vol += (1.0 - alfa) * (RIN / rr2) * (1.0 - RIN / (rr2 * 1.08)) * 2.2 * exp(-ay * 4.5) * dt * 0.06; }',
+    '    vel += -1.5 * h2 * pos / pow(r, 5.0) * dt;',
+    '    vec3 np = pos + vel * dt;',
+    '    if (pos.y * np.y < 0.0){',
+    '      float t = pos.y / (pos.y - np.y); vec3 c = mix(pos, np, t); float rr = length(c.xz);',
+    '      if (rr > RIN && rr < ROUT){ vec4 d = disco(c, rr, normalize(vel)); cor += (1.0 - alfa) * d.rgb; alfa += (1.0 - alfa) * d.a; if (alfa > 0.985) break; }',
+    '    }',
+    '    pos = np;',
+    '    if (r > ROUT + 2.0 && dot(pos, vel) > 0.0 && pos.y * vel.y >= 0.0) break;',
+    '    if (r > 95.0 && dot(pos, vel) > 0.0) break;',
+    '  }',
+    '  if (!engolido && alfa < 0.985) cor += (1.0 - alfa) * fundo(normalize(vel));',
+    '  cor += vec3(1.0, 0.72, 0.42) * vol;',
+    '  if (!engolido) cor += vec3(1.0, 0.68, 0.38) * 0.22 * exp(-(rmin - 1.5) * 2.4);',
+    '  if (uTras > 0.001){ cor *= 1.0 - 0.72 * uTras;',
+    '    vec2 dq = (uv - 0.5) * vec2(uRes.x / uRes.y, 1.0); float Lq = length(dq); float angq = atan(dq.y, dq.x);',
+    '    float idq = floor((angq + 3.14159) * 95.0); float hq = hash(vec2(idq, 3.7)); float posq = fract(hq * 17.0 + uCalmo * 1.6 * (0.6 + hq));',
+    '    float risco = step(0.86, hq) * smoothstep(0.06 + posq * 0.1, 0.0, abs(Lq - posq * 1.1)) * smoothstep(0.08, 0.35, Lq) * (1.0 - smoothstep(0.5, 0.75, uBoom) * 0.7);',
+    '    float borda = pow(smoothstep(0.55, 1.05, Lq), 2.0);',
+    '    cor += (vec3(1.0, 0.92, 0.82) * risco * 0.55 + vec3(1.0, 0.68, 0.32) * borda * 0.32) * uTras;',
+    '    vec4 tt = terra(uCam, dir); cor = mix(cor, tt.rgb, clamp(tt.a, 0.0, 1.0) * uTras); }',
+    '  if (uDentro > 0.0) cor = mix(cor, interior(dir, uv), uDentro);',
+    '  cor = vec3(1.0) - exp(-cor * 1.6);',
+    '  vec2 vp = (uv - vec2(uVeuX, 0.5)) * vec2(2.6, 1.5); float veuE = 1.0 - smoothstep(0.6, 1.2, length(vp)); float veuB = 1.0 - smoothstep(0.5, 0.64, uv.y);',
+    '  float veu = uVeu * mix(veuE, veuB, uModo);',
+    '  cor *= 1.0 - mix(uForca, 0.86, uModo) * veu;',
+    '  float cantos = smoothstep(0.38, 0.0, length((uv - vec2(1.0, 0.0)) * vec2(1.5, 1.0))) + smoothstep(0.32, 0.0, length((uv - vec2(1.0, 1.0)) * vec2(1.5, 1.0))) + smoothstep(0.34, 0.0, length((uv - vec2(0.0, 0.0)) * vec2(1.5, 1.0)));',
+    '  cor *= 1.0 - 0.85 * clamp(cantos, 0.0, 1.0);',
+    '  gl_FragColor = vec4(cor, 1.0);',
+    '}'
+  ].join('\n');
+
+  var uniformes = {
+    uCam: { value: new THREE.Vector3() }, uInvPV: { value: new THREE.Matrix4() }, uRes: { value: new THREE.Vector2(1, 1) },
+    uTempo: { value: 0 }, uVeu: { value: 0 }, uVeuX: { value: 0.5 }, uDentro: { value: 0 }, uModo: { value: 0 }, uPassos: { value: largo() ? 230 : 170 }, uTerra: { value: new THREE.Vector3() }, uTras: { value: 0 }, uEra: { value: 0 }, uBoom: { value: 0 }, uForca: { value: 0.55 }, uCalmo: { value: 0 }
+  };
+  var cena = new THREE.Scene();
+  var quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: uniformes, depthTest: false, depthWrite: false }));
+  quad.frustumCulled = false; cena.add(quad);
+  var camera = new THREE.PerspectiveCamera(38, 1, 0.02, 300);
+  function semente(txt){ var h = 2166136261; for (var i = 0; i < txt.length; i++){ h ^= txt.charCodeAt(i); h = Math.imul(h, 16777619); } return function(){ h += 0x6D2B79F5; var t = h; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  var camQuad = new THREE.Camera();
+  renderer.autoClear = false;
+  var cenaPart = new THREE.Scene();
+  var NP = largo() ? 700 : 380, sorteio = semente('poeira');
+  var pPos = new Float32Array(NP * 3), pAlfa = new Float32Array(NP), pR = new Float32Array(NP), pA = new Float32Array(NP), pY = new Float32Array(NP), pB = new Float32Array(NP);
+  function nascer(k, longe){ pR[k] = longe ? 45 + sorteio() * 25 : 2 + Math.pow(sorteio(), 0.7) * 68; pA[k] = sorteio() * Math.PI * 2; pY[k] = (sorteio() - 0.5) * 2 * (6 + sorteio() * 14); pB[k] = 0.25 + Math.pow(sorteio(), 2) * 0.9; }
+  for (var k0 = 0; k0 < NP; k0++) nascer(k0, false);
+  var gPart = new THREE.BufferGeometry();
+  gPart.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+  gPart.setAttribute('aAlfa', new THREE.BufferAttribute(pAlfa, 1));
+  var matPart = new THREE.ShaderMaterial({
+    uniforms: { uEsc: { value: 1 } },
+    vertexShader: 'attribute float aAlfa; uniform float uEsc; varying float vA; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = clamp(70.0 / -mv.z, 1.2, 4.5) * uEsc; vA = aAlfa; }',
+    fragmentShader: 'varying float vA; void main(){ float d = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.05, d) * vA; gl_FragColor = vec4(vec3(1.0, 0.93, 0.84) * a, a); }',
+    transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending
+  });
+  var nuvem = new THREE.Points(gPart, matPart); nuvem.frustumCulled = false; cenaPart.add(nuvem);
+  var vp3 = new THREE.Vector3();
+  var tremor = { x: 0, y: 0, z: 0 }, rajada = 0, relogio = 0, sorte = semente('tremor');
+  function tremer(s, dt){
+    relogio += dt;
+    var perto = suave(Math.max(0, Math.min(1, (s - 6) / 3.4))) * (1 - uniformes.uDentro.value);
+    if (s > 5.2 && rajada < 0.05 && sorte() < dt * (0.12 + 0.35 * perto)) rajada = 0.7 + sorte() * 0.6;
+    rajada *= Math.exp(-dt * 2.6);
+    var amp = 0.0008 * perto + 0.0038 * rajada * Math.max(perto, 0.35);
+    var t = relogio;
+    tremor.x = amp * (Math.sin(t * 37.0) + 0.6 * Math.sin(t * 61.3 + 1.1) + 0.4 * Math.sin(t * 23.7 + 2.3)) * 0.5;
+    tremor.y = amp * (Math.sin(t * 41.9 + 0.7) + 0.6 * Math.sin(t * 57.1 + 2.9) + 0.4 * Math.sin(t * 19.3)) * 0.5;
+    tremor.z = amp * 0.6 * Math.sin(t * 29.0 + 1.7);
+    var px = (1 * perto + 2.5 * rajada) * (largo() ? 1 : 0.5);
+    jitX = px * (Math.sin(t * 47.0) + 0.5 * Math.sin(t * 83.0)) * 0.6;
+    jitY = px * (Math.sin(t * 53.0 + 1.3) + 0.5 * Math.sin(t * 71.0)) * 0.6;
+    window.__tremor = rajada;
+  }
+
+  var cenaPerto = new THREE.Scene();
+  var NS = largo() ? 26 : 14, sorteioP = semente('perto');
+  var sEspera = new Float32Array(NS);
+  var sp = [], sv = [], sVida = new Float32Array(NS), sBr = new Float32Array(NS);
+  var hPos = new Float32Array(NS * 3), hAlfa = new Float32Array(NS), hTam = new Float32Array(NS);
+  var lPos = new Float32Array(NS * 6), lAlfa = new Float32Array(NS * 2);
+  var eixoX = new THREE.Vector3(), eixoY = new THREE.Vector3(), eixoZ = new THREE.Vector3(), aux = new THREE.Vector3(), cima = new THREE.Vector3(0, 1, 0);
+  function nascerPerto(k){
+    camera.matrixWorld.extractBasis(eixoX, eixoY, eixoZ);
+    var p = sp[k] || new THREE.Vector3(), v = sv[k] || new THREE.Vector3();
+    var paraFuro = aux.copy(camera.position).multiplyScalar(-1).normalize();
+    var frente = Math.min(camera.position.length() * 0.85, 2 + sorteioP() * 9);
+    var th = sorteioP() * Math.PI * 2, raio = frente * (0.55 + sorteioP() * 0.75);
+    p.copy(camera.position).addScaledVector(paraFuro, frente).addScaledVector(eixoX, Math.cos(th) * raio).addScaledVector(eixoY, Math.sin(th) * raio * 0.62);
+    v.copy(p).multiplyScalar(-1).normalize().multiplyScalar(0.5 + sorteioP() * 0.8);
+    v.addScaledVector(eixoX, -Math.sin(th) * 0.12).addScaledVector(eixoY, Math.cos(th) * 0.08);
+    sp[k] = p; sv[k] = v; sVida[k] = 0; sEspera[k] = 0.6 + sorteioP() * 5.5;
+    var grande = sorteioP() < 0.18; sBr[k] = grande ? 1.1 + sorteioP() * 0.5 : 0.35 + sorteioP() * 0.45; hTam[k] = grande ? 1.6 + sorteioP() * 1.2 : 0.5 + sorteioP() * 0.6;
+  }
+  var gCab = new THREE.BufferGeometry();
+  gCab.setAttribute('position', new THREE.BufferAttribute(hPos, 3));
+  gCab.setAttribute('aAlfa', new THREE.BufferAttribute(hAlfa, 1));
+  gCab.setAttribute('aTam', new THREE.BufferAttribute(hTam, 1));
+  var matCab = new THREE.ShaderMaterial({
+    uniforms: { uEsc: { value: 1 } },
+    vertexShader: 'attribute float aAlfa; attribute float aTam; uniform float uEsc; varying float vA; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = clamp(260.0 * aTam / -mv.z, 2.0, 46.0) * uEsc; vA = aAlfa; }',
+    fragmentShader: 'varying float vA; void main(){ float d = length(gl_PointCoord - 0.5); float nucleo = smoothstep(0.12, 0.0, d); float halo = smoothstep(0.5, 0.0, d); float a = (nucleo * 1.0 + halo * halo * 0.55) * vA; gl_FragColor = vec4(vec3(1.0, 0.92, 0.8) * a, a); }',
+    transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending
+  });
+  var cabecas = new THREE.Points(gCab, matCab); cabecas.frustumCulled = false; cenaPerto.add(cabecas);
+  var gRastro = new THREE.BufferGeometry();
+  gRastro.setAttribute('position', new THREE.BufferAttribute(lPos, 3));
+  gRastro.setAttribute('aAlfa', new THREE.BufferAttribute(lAlfa, 1));
+  var matRastro = new THREE.ShaderMaterial({
+    vertexShader: 'attribute float aAlfa; varying float vA; void main(){ gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); vA = aAlfa; }',
+    fragmentShader: 'varying float vA; void main(){ gl_FragColor = vec4(vec3(1.0, 0.86, 0.66) * vA, vA); }',
+    transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending
+  });
+  var rastros = new THREE.LineSegments(gRastro, matRastro); rastros.frustumCulled = false; cenaPerto.add(rastros);
+  var pertoPronto = false;
+  function estrelasPerto(s, dt, pressa){
+    if (!pertoPronto) { for (var k0 = 0; k0 < NS; k0++) { nascerPerto(k0); sEspera[k0] = sorteioP() * 6; } pertoPronto = true; }
+    camera.matrixWorld.extractBasis(eixoX, eixoY, eixoZ);
+    matCab.uniforms.uEsc.value = escala;
+    var forca = (0.35 + 0.65 * suave(Math.max(0, Math.min(1, (s - 1) / 7.5)))) * (1 - uniformes.uDentro.value) * (1 - suave(Math.max(0, Math.min(1, (s - 9.3) / 0.3))));
+    var ativas = NS;
+    for (var k = 0; k < NS; k++) {
+      if (sEspera[k] > 0) { sEspera[k] -= dt; hAlfa[k] = 0; lAlfa[k * 2] = 0; if (sEspera[k] <= 0) nascerPerto(k), sEspera[k] = 0; continue; }
+      var p = sp[k], v = sv[k];
+      var r = Math.max(p.length(), 0.6);
+      v.addScaledVector(p, -7.0 / (r * r * r) * dt * pressa);
+      p.addScaledVector(v, dt * pressa);
+      sVida[k] += dt;
+      aux.copy(p).sub(camera.position);
+      var naFrente = -aux.dot(eixoZ);
+      if (p.length() < 1.25 || naFrente < 0.25 || aux.length() > 40) { nascerPerto(k); hAlfa[k] = 0; lAlfa[k * 2] = 0; continue; }
+      var a = sBr[k] * Math.min(1, sVida[k] * 0.8) * forca;
+      if (a > 0) {
+        aux.copy(p).project(camera);
+        var qx = (aux.x * 0.5 + 0.5) * W, qy = (-aux.y * 0.5 + 0.5) * H;
+        if (largo() && jornada) a *= 0.28 + 0.72 * Math.max(0, Math.min(1, (qx - W * 0.46) / (W * 0.14)));
+        else if (!largo()) a *= qy < H * 0.4 ? 1 : 0.2;
+      }
+      hPos[k * 3] = p.x; hPos[k * 3 + 1] = p.y; hPos[k * 3 + 2] = p.z; hAlfa[k] = a;
+      var rastro = 0.18 + Math.min(0.6, v.length() * 0.12);
+      lPos[k * 6] = p.x; lPos[k * 6 + 1] = p.y; lPos[k * 6 + 2] = p.z;
+      lPos[k * 6 + 3] = p.x - v.x * rastro; lPos[k * 6 + 4] = p.y - v.y * rastro; lPos[k * 6 + 5] = p.z - v.z * rastro;
+      lAlfa[k * 2] = a * 0.8; lAlfa[k * 2 + 1] = 0;
+    }
+    gCab.attributes.position.needsUpdate = true; gCab.attributes.aAlfa.needsUpdate = true;
+    gRastro.attributes.position.needsUpdate = true; gRastro.attributes.aAlfa.needsUpdate = true;
+  }
+
+  function poeira(dt, pressa, sombra, cx, cy){
+    var camD = camera.position.length(), apaga = 1 - uniformes.uDentro.value;
+    matPart.uniforms.uEsc.value = escala;
+    for (var k = 0; k < NP; k++) {
+      var r = pR[k];
+      pR[k] = r - (0.12 + 3.2 / r) * dt * pressa;
+      pA[k] -= 2.4 * Math.pow(Math.max(r, 1.2), -1.5) * dt * pressa;
+      if (pR[k] < 1.3) { nascer(k, true); r = pR[k]; }
+      r = pR[k];
+      var achata = Math.min(1, Math.pow(r / 60, 0.9));
+      var x = Math.cos(pA[k]) * r, z = Math.sin(pA[k]) * r, y = pY[k] * achata;
+      pPos[k * 3] = x; pPos[k * 3 + 1] = y; pPos[k * 3 + 2] = z;
+      var vis = pB[k] * Math.min(1, 0.35 + 3.5 / r) * apaga;
+      vp3.set(x, y, z);
+      if (vis > 0 && vp3.distanceTo(camera.position) > camD) {
+        vp3.project(camera);
+        var sx = (vp3.x * 0.5 + 0.5) * W, sy = (-vp3.y * 0.5 + 0.5) * H;
+        if (Math.hypot(sx - cx, sy - cy) < sombra) vis = 0;
+      }
+      pAlfa[k] = vis;
+    }
+    gPart.attributes.position.needsUpdate = true; gPart.attributes.aAlfa.needsUpdate = true;
+  }
+
+  // Each layer has its own orbit (at most three satellites) and the camera gets closer and flatter layer by layer.
+  var ORBITAS = [
+    { r: 11.0, itens: [] },
+    { r: 10.0, itens: ['Petr\u00f3leo e g\u00e1s', 'G4', 'Viver de IA'] },
+    { r: 9.0, itens: ['CRM', 'ERP', 'Sites'] },
+    { r: 8.0, itens: ['ERP', 'Suprimentos', 'Intranet'] },
+    { r: 7.2, itens: ['Aurea', 'OPUS Core', 'NEXO B2B'] },
+    { r: 6.8, itens: [] },
+    { r: 6.4, itens: ['Arquitetura', 'Desenvolvimento', 'Integra\u00e7\u00f5es'] },
+    { r: 5.6, itens: ['Diagn\u00f3stico', 'Desenho', 'Prova'] },
+    { r: 4.8, itens: ['Testes', 'Auditoria', 'Seguran\u00e7a'] },
+    { r: 4.0, itens: ['Contrato', 'Projeto'] },
+    { r: 3.0, itens: [] },
+    { r: 2.6, itens: [] }
+  ];
+  var DIST = [30, 26, 22, 19, 16.5, 17, 13, 10, 7.4, 4.8, 2.6, 0.7];
+  var ELEV = [0.14, 0.11, 0.085, 0.065, 0.048, 0.07, 0.036, 0.028, 0.024, 0.05, 0.42, 0.05];
+  var ROLL = [-0.03, -0.02, -0.03, -0.04, -0.06, -0.03, -0.08, -0.1, -0.12, -0.06, 0, 0];
+  var FOV = [40, 40, 40, 41, 42, 38, 44, 50, 56, 64, 46, 70];
+  var FX = [0.64, 0.64, 0.64, 0.64, 0.64, 0.62, 0.64, 0.64, 0.64, 0.62, 0.66, 0.5];
+  var FY = [0.5, 0.5, 0.5, 0.5, 0.5, 0.25, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5];
+  var sats = [];
+  ORBITAS.forEach(function(o, idx){
+    o.itens.forEach(function(nome, j){
+      var el = document.createElement('span'); el.className = 'sat'; el.textContent = nome;
+      camadaSat.appendChild(el);
+      sats.push({ cena: idx, r: o.r, ang: (j / o.itens.length) * Math.PI * 2 + idx * 0.9, obj: new THREE.Vector3(), el: el });
+    });
+  });
+
+  var W = 1, H = 1, buf = new THREE.Vector2();
+  function medir(){
+    W = ceu.clientWidth || 1; H = ceu.clientHeight || 1;
+    renderer.setSize(W, H, false); camera.aspect = W / H;
+    renderer.getDrawingBufferSize(buf); uniformes.uRes.value.copy(buf);
+  }
+  medir(); window.addEventListener('resize', medir);
+
+  var alvoX = 0, alvoY = 0, olhaX = 0, olhaY = 0;
+  window.addEventListener('pointermove', function(e){ alvoX = e.clientX / window.innerWidth - 0.5; alvoY = e.clientY / window.innerHeight - 0.5; });
+  function mistura(x, y, t){ return x + (y - x) * t; }
+  function quadroChave(arr, s){ var i = Math.min(arr.length - 2, Math.floor(s)), t = suave(Math.min(1, s - i)); return mistura(arr[i], arr[i + 1], t); }
+
+  var mergulho = 0, distAtual = DIST[0], pv = new THREE.Matrix4(), explodiu = false;
+  var anosEl = document.getElementById('anos'), anosUnEl = document.getElementById('anosUn');
+  var FRASES = ['Cada segundo aqui s\u00e3o d\u00e9cadas l\u00e1 fora.', 'Tudo evoluiu.', 'Tudo cresceu.', 'Quem n\u00e3o acompanhou, ficou para tr\u00e1s.', 'A Terra n\u00e3o \u00e9 mais a mesma.', 'Aqui, tudo j\u00e1 se foi.', 'Seja refer\u00eancia enquanto tudo ainda existir.'];
+  var fraseEl = document.getElementById('fraseTempo'), fraseAtual = -2, fraseTimer = 0;
+  function mostrarFrase(i){
+    if (!fraseEl || i === fraseAtual) return;
+    fraseAtual = i; fraseEl.style.opacity = '0';
+    clearTimeout(fraseTimer);
+    fraseTimer = setTimeout(function(){ fraseEl.textContent = i >= 0 ? FRASES[i] : ''; fraseEl.style.opacity = i >= 0 ? '1' : '0'; }, 500);
+  }
+  function anosTexto(era, boom){
+    if (boom > 0.3) return '7,6 bilh\u00f5es de anos';
+    var anos = Math.pow(10, era * 9.88);
+    if (anos < 2) return '1 ano';
+    if (anos < 1000) return Math.round(anos) + ' anos';
+    if (anos < 1e6) return Math.round(anos / 1000) + ' mil anos';
+    if (anos < 1.5e6) return '1 milh\u00e3o de anos';
+    if (anos < 1e9) return Math.round(anos / 1e6) + ' milh\u00f5es de anos';
+    if (anos < 1.05e9) return '1 bilh\u00e3o de anos';
+    return (anos / 1e9).toFixed(1).replace('.', ',') + ' bilh\u00f5es de anos';
+  }
+  function posicionar(s){
+    mergulho = Math.max(0, Math.min(1, s - (N - 2)));
+    var dist = quadroChave(DIST, s), elev = quadroChave(ELEV, s);
+    distAtual = dist;
+    var az = 0.35 + s * 0.5 + olhaX * (0.3 - 0.022 * s) * (1 - mergulho);
+    elev = Math.max(0.012, elev - olhaY * (0.12 - 0.011 * s) * (1 - mergulho));
+    camera.position.set(dist * Math.cos(elev) * Math.sin(az), dist * Math.sin(elev), dist * Math.cos(elev) * Math.cos(az));
+    camera.up.set(0, 1, 0);
+    camera.lookAt(0, 0, 0);
+    var TRAS = N - 2, tt = Math.max(0, Math.min(1, (s - (TRAS - 0.42)) / 0.86));
+    var giro = suave(Math.min(1, tt / 0.16)) * (1 - suave(Math.max(0, Math.min(1, (tt - 0.92) / 0.08))));
+    var fora = new THREE.Vector3(camera.position.x, 0, camera.position.z).normalize();
+    if (giro > 0.001) {
+      var an = Math.PI * giro, f0x = -fora.x, f0z = -fora.z;
+      var lx = Math.cos(an) * f0x - Math.sin(an) * f0z, lz = Math.sin(an) * f0x + Math.cos(an) * f0z;
+      camera.lookAt(camera.position.x + lx, camera.position.y + giro * 0.28, camera.position.z + lz);
+    }
+    uniformes.uTras.value = giro;
+    var longe = 70 + 22 * tt;
+    uniformes.uTerra.value.set(camera.position.x + fora.x * longe, camera.position.y + 0.28 * longe, camera.position.z + fora.z * longe);
+    var era = Math.max(0, Math.min(1, (tt - 0.12) / 0.32)), boom = Math.max(0, Math.min(1, (tt - 0.44) / 0.46));
+    uniformes.uEra.value = era; uniformes.uBoom.value = boom;
+    if (boom > 0.55 && !explodiu) { explodiu = true; rajada = 2.2; }
+    if (boom < 0.2) explodiu = false;
+    if (anosEl && giro > 0.001) {
+      anosEl.textContent = anosTexto(era, boom); anosUnEl.textContent = boom > 0.3 ? 'o Sol engole a Terra' : 'l\u00e1 fora, enquanto voc\u00ea cai';
+      mostrarFrase(tt < 0.17 ? 0 : tt < 0.26 ? 1 : tt < 0.34 ? 2 : tt < 0.44 ? 3 : tt < 0.6 ? 4 : tt < 0.79 ? -1 : tt < 0.87 ? 5 : 6);
+    }
+    camera.rotateZ(quadroChave(ROLL, s));
+    if (!reduzido) { var tr = tremor; camera.rotateX(tr.x); camera.rotateY(tr.y); camera.rotateZ(tr.z); }
+    camera.fov = quadroChave(FOV, s);
+    uniformes.uDentro.value = suave(Math.max(0, Math.min(1, (mergulho - 0.45) / 0.35)));
+    var fx = largo() ? quadroChave(FX, s) : 0.5, fy = largo() ? quadroChave(FY, s) : mistura(0.2, 0.5, suave(mergulho));
+    furoX = fx; furoY = fy;
+    camera.setViewOffset(W, H, (0.5 - fx) * W, (0.5 - fy) * H, W, H);
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+    pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    uniformes.uInvPV.value.copy(pv).invert();
+    uniformes.uCam.value.copy(camera.position);
+    var veuAlvo = (1 - suave(mergulho)) * (1 - 0.6 * uniformes.uTras.value);
+    uniformes.uForca.value = 0.55 + 0.33 * suave(Math.max(0, Math.min(1, (s - 4.5) / 4.5)));
+    uniformes.uModo.value = largo() ? 0 : 1;
+    uniformes.uVeu.value = veuAlvo;
+    uniformes.uVeuX.value = 0.25;
+    if (raiosEl) { raiosEl.textContent = dist > 1 ? (dist - 1).toFixed(1).replace('.', ',') : 'zero'; if (unidadeEl) unidadeEl.textContent = dist > 1 ? 'raios' : '\u00b7 voc\u00ea est\u00e1 dentro'; }
+    if (dilataEl) dilataEl.textContent = dist > 1.0005 ? (1 / Math.sqrt(1 - 1 / dist)).toFixed(dist < 1.5 ? 1 : 2).replace('.', ',') : '\u221e';
+  }
+
+  // Satellite labels: only on the right half, never over each other, the gauge, the hole's shadow or off screen.
+  var v = new THREE.Vector3(), centro = new THREE.Vector3(), ultimaSombra = [0, 0, 0];
+  function satelites(s, dt, pressa){
+    var ocupados = [];
+    centro.set(0, 0, 0).project(camera);
+    var cx = (centro.x * 0.5 + 0.5) * W, cy = (-centro.y * 0.5 + 0.5) * H;
+    var r = distAtual, sinA = Math.min(0.999, (2.598 / r) * Math.sqrt(Math.max(0, 1 - 1 / r)));
+    var sombra = Math.tan(Math.asin(sinA)) / Math.tan(camera.fov * Math.PI / 360) * H * 0.5;
+    ultimaSombra = [sombra, cx, cy];
+    for (var k = 0; k < sats.length; k++) {
+      var st = sats[k];
+      st.ang -= 0.32 * Math.pow(st.r, -1.5) * dt * pressa * 1.6;
+      st.obj.set(Math.cos(st.ang) * st.r, 0.02, Math.sin(st.ang) * st.r);
+      var w = Math.abs(s - st.cena) < 0.2 ? 1 : Math.max(0, 1 - (Math.abs(s - st.cena) - 0.2) / 0.24);
+      if (w <= 0.01) { st.el.style.opacity = '0'; continue; }
+      v.copy(st.obj).project(camera);
+      var x = (v.x * 0.5 + 0.5) * W, y = (-v.y * 0.5 + 0.5) * H;
+      var lw = st.el.offsetWidth + 16, lh = 18;
+      var ok = v.z < 1 && x > 8 && x + lw < W - 8 && y > 70 && y < H - 70;
+      if (ok && largo() && jornada && x < W * 0.55) ok = false;
+      if (ok && !largo() && y > H * 0.36) ok = false;
+      if (ok && largo() && x + lw > W - 170 && y > H - 120) ok = false;
+      var atras = st.obj.distanceTo(camera.position) > camera.position.length();
+      if (ok && atras && Math.hypot(x - cx, y - cy) < sombra * 1.15) ok = false;
+      if (ok) for (var o = 0; o < ocupados.length; o++) { var b = ocupados[o]; if (x < b[2] && x + lw > b[0] && y < b[3] && y + lh > b[1]) { ok = false; break; } }
+      if (ok) ocupados.push([x, y - 4, x + lw, y + lh]);
+      st.el.style.opacity = ok ? w.toFixed(3) : '0';
+      st.el.style.transform = 'translate3d(' + (x + 4).toFixed(1) + 'px,' + (y - 9).toFixed(1) + 'px,0)';
+    }
+  }
+
+  // Keep the frame rate: if frames get slow, render the shader at a lower resolution.
+  var media = 16, contagem = 0, intervalo = 16.7, amostras = [], nasceu = performance.now(), teto2 = 99, pendente = false, ultimaTroca = 0;
+  function adaptar(dtms){
+    window.__s = sSuave;
+    if (uniformes.uTras.value > 0.6) { var alvoE = Math.min(TETO, 1.3); if (escala < alvoE) { escala = alvoE; pendente = true; } contagem = 0; return; }
+    var agora = performance.now();
+    if (agora - nasceu < 2500) return;               // ignore loading (shader, fonts, images)
+    if (amostras.length < 90) { amostras.push(dtms); if (amostras.length === 90) { var o = amostras.slice().sort(function(x, y){ return x - y; }); intervalo = Math.max(6.9, Math.min(33.4, o[45])); media = intervalo; } return; }
+    if (dtms > intervalo * 6) return;                 // a single hitch (tab switch, image decode) is not a trend
+    media = media * 0.94 + dtms * 0.06; contagem++;
+    if (performance.now() - ultimaTroca < 4000) return;
+    if (contagem > 30 && media > intervalo * 1.45 && escala > PISO) { escala = Math.max(PISO, escala * 0.88); pendente = true; contagem = 0; teto2 = Math.min(teto2, escala * 1.05); }
+    if (contagem > 40 && media < intervalo * 1.12 && escala < Math.min(TETO, teto2)) { escala = Math.min(TETO, teto2, escala * 1.12); pendente = true; contagem = 0; }
+    window.__escala = escala;
+  }
+
+  var ultimo = performance.now(), tempo = 0;
+  function laco(agora){
+    var dtms = agora - ultimo, dt = Math.min(dtms / 1000, 0.05); ultimo = agora;
+    if (lenis) lenis.raf(agora);
+    if (!document.hidden) {
+      var dif = sAlvo - sSuave, mov = dif * Math.min(1, dt * 2.4);
+      var noTras = sSuave > 9.45 && sSuave < 10.55, perto = sSuave > 7.5;
+      var lim = (noTras ? 0.05 : perto ? 0.26 : 0.4) + 0.9 * Math.max(0, Math.abs(dif) - 2.2);
+      sSuave += Math.max(-lim * dt, Math.min(lim * dt, mov));
+      var pressa = 1 + 0.8 * (sSuave / (N - 1)) + 6 * mergulho * mergulho;
+      tempo += dt * pressa;
+      uniformes.uTempo.value = tempo;
+      uniformes.uCalmo.value += dt * 0.22;
+      olhaX += (alvoX - olhaX) * Math.min(1, dt * 1.5); olhaY += (alvoY - olhaY) * Math.min(1, dt * 1.5);
+      tremer(sSuave, dt);
+      posicionar(sSuave);
+      satelites(sSuave, dt, pressa);
+      palco(sSuave);
+      poeira(dt, pressa, ultimaSombra[0], ultimaSombra[1], ultimaSombra[2]);
+      estrelasPerto(sSuave, dt, pressa);
+      if (pendente) { pendente = false; renderer.setPixelRatio(escala); medir(); ultimaTroca = agora; }
+      renderer.clear(); renderer.render(cena, camQuad); renderer.render(cenaPart, camera); renderer.render(cenaPerto, camera);
+      adaptar(dtms);
+    }
+    requestAnimationFrame(laco);
+  }
+  if (reduzido) {
+    var estatico = function(){ var s = lerS(); posicionar(s); satelites(s, 0, 1); poeira(0, 1, ultimaSombra[0], ultimaSombra[1], ultimaSombra[2]); renderer.clear(); renderer.render(cena, camQuad); renderer.render(cenaPart, camera); };
+    estatico(); window.addEventListener('scroll', estatico, { passive: true }); window.addEventListener('resize', estatico);
+  } else { palco(sSuave); requestAnimationFrame(laco); }
+})();
+</script>

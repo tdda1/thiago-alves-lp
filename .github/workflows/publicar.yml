@@ -1,0 +1,44 @@
+name: Publicar a LP
+
+# Cada push no main monta o site (node montar.mjs) e publica no GitHub Pages.
+# Quando o domínio estiver configurado, crie a variável do repositório URL_PUBLICA (ex.: https://thiagoalves.com.br/).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  montar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Montar o site
+        run: node montar.mjs
+        env:
+          URL_PUBLICA: ${{ vars.URL_PUBLICA }}
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  publicar:
+    needs: montar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publicar.outputs.page_url }}
+    steps:
+      - id: publicar
+        uses: actions/deploy-pages@v4
