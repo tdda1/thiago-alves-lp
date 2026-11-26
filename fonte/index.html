@@ -252,6 +252,23 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
 @media (prefers-reduced-motion:reduce){
   .eco::before,.eco::after{display:none}
 }
+/* entry portal: covers the page until the first frame of the black hole is ready */
+.portal{position:fixed; inset:0; z-index:100; background:radial-gradient(60% 60% at 50% 55%, #0c0a08 0%, #030303 70%); display:flex; align-items:center; justify-content:center; transition:opacity 1.1s ease, visibility 0s linear 1.1s}
+.portal.saindo{opacity:0; visibility:hidden}
+.modo-leve .portal{display:none}
+.portal-miolo{display:flex; flex-direction:column; align-items:center; gap:14px; text-align:center; padding:24px}
+.portal-sigla{font-family:var(--largo); font-weight:300; font-size:11px; letter-spacing:.6em; color:var(--laranja); margin:0 0 4px .6em}
+.portal-nome{font-family:var(--largo); font-weight:200; font-size:clamp(28px,4vw,52px); letter-spacing:.14em; text-transform:uppercase; color:var(--texto); margin:0}
+.portal-linha{font-size:11px; font-weight:700; letter-spacing:.26em; text-transform:uppercase; color:var(--apagado); margin:0 0 26px}
+.portal-botao{position:relative; display:inline-flex; align-items:center; gap:14px; font-family:var(--largo); font-weight:300; font-size:13px; letter-spacing:.3em; text-transform:uppercase; color:var(--texto); background:none; border:0; border-radius:999px; padding:16px 30px 16px 20px; cursor:pointer; box-shadow:0 0 0 1px rgba(244,217,168,.45), 0 0 30px rgba(244,217,168,.12); transition:box-shadow .4s, color .4s}
+.portal-botao:hover:not(:disabled),.portal-botao:focus-visible{color:var(--ouro); box-shadow:0 0 0 1px rgba(244,217,168,.85), 0 0 40px rgba(244,217,168,.3)}
+.portal-botao:disabled{cursor:progress; color:var(--apagado); box-shadow:0 0 0 1px rgba(244,217,168,.18)}
+.portal-anel{width:18px; height:18px; border-radius:50%; background:#000; box-shadow:0 0 0 1.5px rgba(255,226,176,.9), 0 0 12px rgba(246,199,126,.7)}
+.portal-botao:disabled .portal-anel{animation:girar 1.1s linear infinite; box-shadow:0 0 0 1.5px rgba(255,226,176,.25); border-top:1.5px solid rgba(255,226,176,.9)}
+@keyframes girar{to{transform:rotate(360deg)}}
+.portal-dica{font-size:11px; letter-spacing:.14em; color:var(--apagado); margin:18px 0 0}
+@media (prefers-reduced-motion:reduce){ .portal-botao:disabled .portal-anel{animation:none} }
+
 /* light mode: no black hole, a clean grid of separate panels */
 .modo-leve body{background:#08080a}
 .modo-leve .ceu,.modo-leve .talos,.modo-leve .medidor,.modo-leve .teclas,.modo-leve .aviso-lento,.modo-leve .palavra,.modo-leve #tras,.modo-leve .dica{display:none !important}
@@ -285,6 +302,15 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
 
 </style>
 
+<div class="portal" id="portal" role="dialog" aria-label="In&#237;cio">
+  <div class="portal-miolo">
+    <p class="portal-sigla">TALOS</p>
+    <p class="portal-nome">Thiago Alves</p>
+    <p class="portal-linha">Arquitetura de software &#183; IA aplicada</p>
+    <button class="portal-botao" id="iniciar" type="button" disabled><span class="portal-anel" aria-hidden="true"></span><span id="iniciarTxt">Preparando a viagem</span></button>
+    <p class="portal-dica">Melhor com som e tela cheia &#183; role ou use as setas</p>
+  </div>
+</div>
 <div class="ceu" id="ceu" aria-hidden="true">
   <div class="reserva" id="reserva"></div>
   <div class="satelites" id="satelites"></div>
@@ -574,6 +600,21 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
 (function(){
   var raiz = document.documentElement;
   var leve = false; try { leve = localStorage.getItem('modo-leve') === '1'; } catch (e) {}
+  var portal = document.getElementById('portal'), botaoIni = document.getElementById('iniciar'), txtIni = document.getElementById('iniciarTxt');
+  var portalAberto = !!portal && !leve;
+  function portalPronto(){ if (!botaoIni || !botaoIni.disabled) return; botaoIni.disabled = false; txtIni.textContent = 'Iniciar viagem'; try { botaoIni.focus({ preventScroll: true }); } catch (e) {} }
+  function entrar(){
+    if (!portalAberto) return; portalAberto = false;
+    portal.classList.add('saindo'); document.documentElement.style.overflow = '';
+    if (window.__lenis) window.__lenis.start();
+    window.scrollTo(0, 0);
+  }
+  if (portalAberto) {
+    document.documentElement.style.overflow = 'hidden';
+    botaoIni.addEventListener('click', entrar);
+    window.addEventListener('keydown', function(ev){ if (portalAberto && !botaoIni.disabled && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); entrar(); } });
+    setTimeout(portalPronto, 9000);   // never trap the visitor if something is slow
+  } else if (portal) portal.hidden = true;
   var reduzido = leve || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   document.documentElement.classList.toggle('modo-leve', leve);
   var botaoLeve = document.getElementById('leve');
@@ -634,11 +675,11 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
 
   var lenis = null;
   if (!reduzido && window.Lenis) {
-    try { lenis = new Lenis({ lerp: 0.06, smoothWheel: true, wheelMultiplier: 0.6, touchMultiplier: 0.8 }); } catch (e) { lenis = null; }
+    try { lenis = new Lenis({ lerp: 0.06, smoothWheel: true, wheelMultiplier: 0.6, touchMultiplier: 0.8 }); window.__lenis = lenis; if (portalAberto) lenis.stop(); } catch (e) { lenis = null; }
   }
   var alvoTecla = null, teclasEl = document.getElementById('teclas');
   window.addEventListener('keydown', function(ev){
-    if (!jornada || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+    if (!jornada || portalAberto || ev.altKey || ev.ctrlKey || ev.metaKey) return;
     var t = ev.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
     var dir = (ev.key === 'ArrowDown' || ev.key === 'PageDown' || (ev.key === ' ' && !ev.shiftKey)) ? 1 : (ev.key === 'ArrowUp' || ev.key === 'PageUp' || (ev.key === ' ' && ev.shiftKey)) ? -1 : 0;
     if (!dir) return;
@@ -779,6 +820,7 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
   window.addEventListener('pointermove', function(){ ultimaAcao = performance.now(); }, { passive: true });
 
   if (!renderer) {
+    portalPronto();
     var laco0 = function(t){ if (lenis) lenis.raf(t); sSuave += (sAlvo - sSuave) * 0.05; palco(sSuave); requestAnimationFrame(laco0); };
     palco(sAlvo); if (!reduzido) requestAnimationFrame(laco0);
     return;
@@ -1243,6 +1285,7 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
 
   // Keep the frame rate: if frames get slow, render the shader at a lower resolution.
   var lentoDesde = 0, avisoMostrado = false, avisoLento = document.getElementById('avisoLento');
+  var quadrosProntos = 0;
   var media = 16, contagem = 0, intervalo = 16.7, amostras = [], nasceu = performance.now(), teto2 = 99, pendente = false, ultimaTroca = 0;
   function adaptar(dtms){
     window.__s = sSuave;
@@ -1290,12 +1333,13 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
       if (pendente) { pendente = false; renderer.setPixelRatio(escala); medir(); ultimaTroca = agora; }
       renderer.clear(); renderer.render(cena, camQuad); renderer.render(cenaPart, camera); renderer.render(cenaPerto, camera);
       if (!parado) adaptar(dtms); else contagem = 0;
+      if (portalAberto && ++quadrosProntos === 12) portalPronto();
     }
     requestAnimationFrame(laco);
   }
   if (reduzido) {
     var estatico = function(){ var s = lerS(); posicionar(s); satelites(s, 0, 1); poeira(0, 1, ultimaSombra[0], ultimaSombra[1], ultimaSombra[2]); renderer.clear(); renderer.render(cena, camQuad); renderer.render(cenaPart, camera); };
-    estatico(); window.addEventListener('scroll', estatico, { passive: true }); window.addEventListener('resize', estatico);
+    estatico(); portalPronto(); window.addEventListener('scroll', estatico, { passive: true }); window.addEventListener('resize', estatico);
   } else { palco(sSuave); requestAnimationFrame(laco); }
 })();
 </script>
