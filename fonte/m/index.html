@@ -85,6 +85,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 .titulo{margin-top:14px; font-family:var(--display); font-weight:400; font-size:clamp(29px, 8.2vw, 36px); line-height:1.13; letter-spacing:-.015em}
 .texto{margin-top:16px; color:var(--bege); font-size:16.5px}
 .cabeca .texto{max-width:30em; margin-left:auto; margin-right:auto}
+.chamada, .titulo, .pergunta, .frase-fim{text-wrap:balance}
+section[tabindex="-1"]:focus{outline:none}
 .revelar{opacity:0; transform:translateY(18px); transition:opacity .8s cubic-bezier(.16,1,.3,1), transform .8s cubic-bezier(.16,1,.3,1)}
 .revelar.visto{opacity:1; transform:none}
 
@@ -423,16 +425,23 @@ details li{font-family:var(--display); font-weight:300; font-size:16px; line-hei
   var orbitas = document.querySelector('.orbitas svg');
   if (orbitas && reduzido && orbitas.pauseAnimations) orbitas.pauseAnimations();
 
-  // Menu: abre por cima de tudo, fecha no link, no Esc ou no botão; o foco volta ao botão.
-  var raiz = document.documentElement, botao = document.getElementById('menuBotao'), menu = document.getElementById('menu');
-  function abrir(sim){
+  // Menu: abre por cima de tudo e deixa o conteúdo de trás inerte (Tab e leitor de tela ficam na barra e no menu);
+  // fecha no Esc ou no botão devolvendo o foco ao botão; ao escolher uma seção, o foco vai para ela.
+  var raiz = document.documentElement, botao = document.getElementById('menuBotao'), menu = document.getElementById('menu'), conteudo = document.querySelector('main');
+  function abrir(sim, focoNoBotao){
     menu.hidden = !sim; raiz.classList.toggle('menu-aberto', sim);
+    if (conteudo) conteudo.inert = sim;
     botao.setAttribute('aria-expanded', sim ? 'true' : 'false');
     botao.setAttribute('aria-label', sim ? 'Fechar o menu' : 'Abrir o menu');
-    if (sim) { var p = menu.querySelector('a'); if (p) p.focus({ preventScroll: true }); } else botao.focus({ preventScroll: true });
+    if (sim) { var p = menu.querySelector('a'); if (p) p.focus({ preventScroll: true }); } else if (focoNoBotao !== false) botao.focus({ preventScroll: true });
   }
   botao.addEventListener('click', function(){ abrir(menu.hidden); });
-  menu.addEventListener('click', function(e){ if (e.target.closest('a')) abrir(false); });
+  menu.addEventListener('click', function(e){
+    var a = e.target.closest('a'); if (!a) return;
+    abrir(false, false);
+    var alvo = document.getElementById((a.getAttribute('href') || '').slice(1));
+    if (alvo) { if (!alvo.hasAttribute('tabindex')) alvo.setAttribute('tabindex', '-1'); alvo.focus({ preventScroll: true }); }
+  });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !menu.hidden) abrir(false); });
 })();
 </script>
