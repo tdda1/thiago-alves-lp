@@ -225,7 +225,8 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
 .cursor{position:fixed; left:0; top:0; z-index:60; width:14px; height:14px; margin:-7px 0 0 -7px; border-radius:50%; border:1px solid rgba(255,226,176,.85); pointer-events:none; opacity:0;
   transition:width .5s cubic-bezier(.16,1,.3,1), height .5s cubic-bezier(.16,1,.3,1), margin .5s cubic-bezier(.16,1,.3,1), box-shadow .5s, background-color .2s}
 .com-lente .cursor{opacity:1}
-.com-lente, .com-lente a, .com-lente button{cursor:none}
+/* the system arrow stays visible (it never lags, even when the GPU is busy); only over a lens the lens itself is the cursor */
+.com-lente .lente{cursor:none}
 .cursor.aberto{width:240px; height:240px; margin:-120px 0 0 -120px; box-shadow:0 0 18px 2px rgba(246,199,126,.45), inset 0 0 22px rgba(246,199,126,.25)}
 .cursor.link{width:8px; height:8px; margin:-4px 0 0 -4px; background-color:var(--laranja); border-color:var(--laranja)}
 
@@ -487,13 +488,11 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
     <p class="rotulo-cena">Al&#233;m do horizonte de eventos</p>
     <h2 class="pergunta lente"><span class="face">O que falta para <em>fechar</em>?</span><span class="verso" aria-hidden="true">Apenas sua <em>decis&#227;o</em>.</span></h2>
     <p class="corpo">Descreva o gargalo da sua opera&#231;&#227;o. Retorno com um diagn&#243;stico e uma proposta de solu&#231;&#227;o.</p>
-    <div class="email">
-      <a class="end" id="endereco" href="mailto:thiagodias.delfino@gmail.com">thiagodias.delfino@gmail.com</a>
-      <p class="aviso" id="aviso" aria-live="polite"></p>
-    </div>
-    <nav class="redes" aria-label="Redes">
+    <nav class="redes" aria-label="Contato">
       <a href="https://wa.me/5527988871141?text=Ol%C3%A1%2C%20Thiago!%20Vi%20seu%20portf%C3%B3lio%20e%20quero%20conversar%20sobre%20um%20projeto." target="_blank" rel="noopener" aria-label="Conversar no WhatsApp"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 2.2a9.8 9.8 0 0 0-8.4 14.8L2.3 21.7l4.8-1.3A9.8 9.8 0 1 0 12 2.2z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M8.6 7.4c.3-.6.6-.6.9-.6h.6c.2 0 .5.1.6.5l.8 1.9c.1.3 0 .5-.1.7l-.5.6c-.1.2-.2.4 0 .6.6 1 1.4 1.8 2.4 2.4.2.1.4.1.6 0l.6-.7c.2-.2.4-.3.7-.2l1.9.9c.3.1.4.3.4.6 0 .6-.2 1.3-.7 1.7-.5.4-1.3.7-2.2.5-1.3-.3-2.7-1-4-2.3-1.3-1.3-2.1-2.7-2.4-4-.2-.9.1-1.8.4-2.2z" fill="currentColor"/></svg><span>WhatsApp</span></a>
+      <a href="mailto:thiagodias.delfino@gmail.com" id="endereco" title="thiagodias.delfino@gmail.com" aria-label="E-mail: thiagodias.delfino@gmail.com"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="2.6" y="5" width="18.8" height="14" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M3.3 6.5l8.7 6.6 8.7-6.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>E-mail</span></a>
     </nav>
+    <p class="aviso" id="aviso" aria-live="polite"></p>
     <p class="rodape">Thiago Alves &#183; TALOS &#183; Vit&#243;ria &#8211; ES &#183; 2026</p>
   </section>
 
@@ -501,12 +500,13 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
 
 <script>
 (function(){
-  var botao = document.getElementById('copiar'), aviso = document.getElementById('aviso'), end = document.getElementById('endereco');
-  if (!botao) return;
-  botao.addEventListener('click', function(){
-    var texto = end.textContent.trim();
-    function selecionar(){ var r = document.createRange(); r.selectNodeContents(end); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); aviso.textContent = 'E-mail selecionado. Use Copiar do seu aparelho.'; }
-    try { navigator.clipboard.writeText(texto).then(function(){ aviso.textContent = 'E-mail copiado.'; }, selecionar); } catch (e) { selecionar(); }
+  // The e-mail icon opens the mail app and also copies the address (many PCs have no mail app set up).
+  var aviso = document.getElementById('aviso'), end = document.getElementById('endereco');
+  if (!aviso || !end) return;
+  end.addEventListener('click', function(){
+    var texto = end.getAttribute('title') || '';
+    function mostrar(){ aviso.textContent = texto; }
+    try { navigator.clipboard.writeText(texto).then(function(){ aviso.textContent = 'E-mail copiado: ' + texto; }, mostrar); } catch (e) { mostrar(); }
   });
 })();
 (function(){
@@ -527,13 +527,17 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
   }, { passive: true });
   document.addEventListener('pointerleave', function(){ alvoR = 0; ativo = null; cursor.classList.remove('aberto'); });
   function quadro(){
-    var k = reduzido ? 1 : 0.14;
-    cx += (mx - cx) * k; cy += (my - cy) * k; raio += (alvoR - raio) * (reduzido ? 1 : 0.12);
-    cursor.style.transform = 'translate(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px)';
+    // The ring sits exactly on the pointer: an eased ring (0.14 per frame) trailed 0.4 s at 60 fps and over 1 s on a
+    // busy GPU, which felt like a slow mouse. Only the lens radius eases. Nothing is written when nothing changed.
+    var mudou = cx !== mx || cy !== my;
+    cx = mx; cy = my; raio += (alvoR - raio) * (reduzido ? 1 : 0.12);
+    if (Math.abs(alvoR - raio) < 0.5) raio = alvoR;
+    if (mudou) cursor.style.transform = 'translate(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px)';
     for (var i = 0; i < lentes.length; i++) {
       var l = lentes[i], v = l.querySelector('.verso');
       if (!v) continue;
-      if (l !== ativo && raio < 1) { l.style.setProperty('--r', '0px'); continue; }
+      if (l !== ativo && raio < 1) { if (l.__r !== 0) { l.style.setProperty('--r', '0px'); l.__r = 0; } continue; }
+      l.__r = -1;
       var r = l.getBoundingClientRect();
       var px = cx - r.left, py = cy - r.top;
       l.style.setProperty('--mx', px.toFixed(1) + 'px');
@@ -831,8 +835,9 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
     var orcamento = largo() ? 4.6e6 : 2.6e6;
     return Math.max(1, Math.min(dpr, largo() ? 1.75 : 2.5, Math.sqrt(orcamento / area)));
   }
-  // Never below the screen's own pixel grid (1 css px = at least 1 drawn px): sharp everywhere.
-  var TETO = tetoDaTela(), PISO = 1;
+  // Sharp by default: 1 css px = at least 1 drawn px. Only a GPU that cannot hold the frame rate at that size goes
+  // lower, after 3 s of sustained slowness, and never under 0.75 (see adaptar); when fast again it climbs back to 1.
+  var TETO = tetoDaTela(), PISO = 0.75;
   window.addEventListener('resize', function(){ TETO = tetoDaTela(); if (escala > TETO) { escala = TETO; pendente = true; } });
   var escala = 1;
   renderer.setPixelRatio(escala);
@@ -1286,24 +1291,44 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
   // Keep the frame rate: if frames get slow, render the shader at a lower resolution.
   var lentoDesde = 0, avisoMostrado = false, avisoLento = document.getElementById('avisoLento');
   var quadrosProntos = 0;
-  var media = 16, contagem = 0, intervalo = 16.7, amostras = [], nasceu = performance.now(), teto2 = 99, pendente = false, ultimaTroca = 0;
+  var media = 16, contagem = 0, intervalo = 16.7, amostras = [], nasceu = performance.now(), teto2 = 99, pendente = false, ultimaTroca = 0, lentoAbaixo = 0;
+  var calibrado = false, amostrasPortal = [];
+  // The "normal" frame interval of this screen (median, between 144 Hz and 30 Hz). Measured while the entry portal is open
+  // and nothing is drawn, so a weak GPU does not teach the page that its own slow frames are normal (it used to, and then
+  // never lowered the resolution).
+  function calibrar(lista){ var o = lista.slice().sort(function(x, y){ return x - y; }); intervalo = Math.max(6.9, Math.min(33.4, o[o.length >> 1])); media = intervalo; calibrado = true; window.__intervalo = intervalo; }
   function adaptar(dtms){
     window.__s = sSuave;
     if (uniformes.uTras.value > 0.0001 || (sSuave > 9.3 && sSuave < 10.6)) { contagem = 0; window.__escala = escala; return; }
     var agora = performance.now();
     if (agora - nasceu < 2500) return;               // ignore loading (shader, fonts, images)
-    if (amostras.length < 90) { amostras.push(dtms); if (amostras.length === 90) { var o = amostras.slice().sort(function(x, y){ return x - y; }); intervalo = Math.max(6.9, Math.min(33.4, o[45])); media = intervalo; } return; }
+    if (!calibrado) { amostras.push(dtms); if (amostras.length >= 90) calibrar(amostras); return; }   // no portal (or left it at once)
     if (dtms > intervalo * 6) return;                 // a single hitch (tab switch, image decode) is not a trend
     media = media * 0.94 + dtms * 0.06; contagem++;
     if (performance.now() - ultimaTroca < 4000) return;
     if (escala <= PISO && media > intervalo * 1.45) { lentoDesde = lentoDesde || performance.now(); if (performance.now() - lentoDesde > 8000 && avisoLento && avisoLento.hidden && !avisoMostrado) { avisoMostrado = true; avisoLento.hidden = false; setTimeout(function(){ avisoLento.hidden = true; }, 12000); } } else lentoDesde = 0;
-    if (contagem > 30 && media > intervalo * 1.45 && escala > PISO) { escala = Math.max(PISO, escala * 0.88); pendente = true; contagem = 0; teto2 = Math.min(teto2, escala * 1.05); }
+    var lento = media > intervalo * 1.45;
+    var muitoLento = media > Math.max(intervalo * 1.45, 24);   // under the screen pixel only below ~41 fps (a 144 Hz screen at 80 fps stays sharp)
+    if (muitoLento && escala <= 1.0001) lentoAbaixo = lentoAbaixo || agora; else if (!muitoLento) lentoAbaixo = 0;
+    if (contagem > 30 && lento && escala > PISO && (escala > 1.0001 || (lentoAbaixo && agora - lentoAbaixo > 3000))) {
+      escala = escala > 1.0001 ? Math.max(1, escala * 0.88) : Math.max(PISO, escala * 0.88);
+      pendente = true; contagem = 0; lentoAbaixo = 0;
+      teto2 = Math.min(teto2, Math.max(1, escala * 1.05));   // under 1 it may come back to 1, never above where it struggled
+    }
     if (contagem > 40 && media < intervalo * 1.12 && escala < Math.min(TETO, teto2)) { escala = Math.min(TETO, teto2, escala * 1.12); pendente = true; contagem = 0; }
     window.__escala = escala;
   }
 
   var ultimo = performance.now(), tempo = 0;
   function laco(agora){
+    // Entry portal ready and still covering the page: nothing visible would change, so do not draw (the GPU stays free
+    // while the visitor reads it; the arrow and the button stay smooth). Drawing resumes the moment they enter. Every
+    // frame here is sampled (before the idle throttle below) to learn the screen's own cadence.
+    if (portalAberto && quadrosProntos >= 12) {
+      var dp = agora - ultimo; ultimo = agora;
+      if (!calibrado && agora - nasceu > 1500 && dp > 0 && dp < 100) { amostrasPortal.push(dp); if (amostrasPortal.length >= 60) calibrar(amostrasPortal); }
+      requestAnimationFrame(laco); return;
+    }
     // Idle (no scroll or pointer for 2 s and the camera settled): draw at ~30 fps to spare the GPU and the battery.
     var parado = agora - ultimaAcao > 2000 && Math.abs(sAlvo - sSuave) < 0.002 && !pulando;
     if (parado && agora - ultimo < 30) { requestAnimationFrame(laco); return; }
