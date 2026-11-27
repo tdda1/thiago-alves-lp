@@ -1302,7 +1302,9 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
     if (uniformes.uTras.value > 0.0001 || (sSuave > 9.3 && sSuave < 10.6)) { contagem = 0; window.__escala = escala; return; }
     var agora = performance.now();
     if (agora - nasceu < 2500) return;               // ignore loading (shader, fonts, images)
-    if (!calibrado) { amostras.push(dtms); if (amostras.length >= 90) calibrar(amostras); return; }   // no portal (or left it at once)
+    // Entered before the portal finished calibrating: use what the portal measured (10+ frames) or assume 60 Hz.
+    // Never learn the normal interval from drawn frames (a weak GPU would teach that slow is normal).
+    if (!calibrado) { if (amostrasPortal.length >= 10) calibrar(amostrasPortal); else { intervalo = 16.7; media = intervalo; calibrado = true; window.__intervalo = intervalo; } }
     if (dtms > intervalo * 6) return;                 // a single hitch (tab switch, image decode) is not a trend
     media = media * 0.94 + dtms * 0.06; contagem++;
     if (performance.now() - ultimaTroca < 4000) return;
@@ -1326,7 +1328,7 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
     // frame here is sampled (before the idle throttle below) to learn the screen's own cadence.
     if (portalAberto && quadrosProntos >= 12) {
       var dp = agora - ultimo; ultimo = agora;
-      if (!calibrado && agora - nasceu > 1500 && dp > 0 && dp < 100) { amostrasPortal.push(dp); if (amostrasPortal.length >= 60) calibrar(amostrasPortal); }
+      if (!calibrado && agora - nasceu > 800 && dp > 0 && dp < 100) { amostrasPortal.push(dp); if (amostrasPortal.length >= 60) calibrar(amostrasPortal); }
       requestAnimationFrame(laco); return;
     }
     // Idle (no scroll or pointer for 2 s and the camera settled): draw at ~30 fps to spare the GPU and the battery.
