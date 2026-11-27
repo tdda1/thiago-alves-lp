@@ -28,6 +28,7 @@ jobs:
         run: node montar.mjs
         env:
           URL_PUBLICA: ${{ vars.URL_PUBLICA }}
+          TALOS_CHAVE_PUBLICA: ${{ secrets.TALOS_CHAVE_PUBLICA }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

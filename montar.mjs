@@ -25,10 +25,22 @@ for (const [tag, url, resto] of [...html.matchAll(/<script src="(https:\/\/[^"]+
   html = html.replace(tag, `<script src="${url}"${resto} integrity="${sri}" crossorigin="anonymous"></script>`);
 }
 
+// 2b) Chave publishable do contador "Curtiu a viagem?" (OPUS-CORE). Entra só na montagem, vinda do ambiente
+// (segredo TALOS_CHAVE_PUBLICA do repositório no Actions, mascarado no log): não fica na fonte e nunca é impressa aqui.
+// Vale para as duas páginas (computador e celular): onde houver o botão, a fonte traz CHAVE = ''.
+const CHAVE_CONTADOR = (process.env.TALOS_CHAVE_PUBLICA || '').trim();
+if (CHAVE_CONTADOR && !/^sb_publishable_[A-Za-z0-9_-]+$/.test(CHAVE_CONTADOR)) throw new Error('TALOS_CHAVE_PUBLICA não tem formato de chave publishable; nada foi publicado');
+function comChave(texto, nome) {
+  if (!CHAVE_CONTADOR) return texto;
+  if (!texto.includes("CHAVE = ''")) throw new Error(`não achei o lugar da chave do contador em ${nome}`);
+  return texto.replace("CHAVE = ''", `CHAVE = '${CHAVE_CONTADOR}'`);
+}
+html = comChave(html, 'fonte/index.html');
+
 // 3) Cabeçalho da página pública.
 const CSP = ["default-src 'self'", "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com", 'font-src https://fonts.gstatic.com', "img-src 'self' data: blob:",
-  "media-src 'self' data: blob:", "connect-src 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'none'"].join('; ');
+  "media-src 'self' data: blob:", "connect-src 'self' https://aknvljivkwcksdkvzerl.supabase.co", "object-src 'none'", "base-uri 'self'", "form-action 'none'"].join('; ');
 // Celular e tablet em pé (menos de 900 px) vão para a LP de celular em m/; ?pc=1 fixa o computador nesta visita.
 const DESVIO = `<script>(function(){try{if(/(^|[?&])pc=1(&|$)/.test(location.search)){sessionStorage.setItem('versao','pc');return;}if(sessionStorage.getItem('versao')==='pc')return;if(window.matchMedia&&matchMedia('(max-width: 899px)').matches)location.replace('m/'+location.hash);}catch(e){}})();</script>`;
 const cabeca = `<!doctype html>
@@ -71,7 +83,8 @@ if (existsSync('fonte/m/index.html')) {
   mkdirSync('site/m', { recursive: true });
   for (const arq of readdirSync('fonte/m')) {
     if (arq === 'index.html') {
-      const m = readFileSync('fonte/m/index.html', 'utf8').replaceAll('%URL_PUBLICA%', URL_PUBLICA);
+      let m = readFileSync('fonte/m/index.html', 'utf8').replaceAll('%URL_PUBLICA%', URL_PUBLICA);
+      if (m.includes("CHAVE = ''")) m = comChave(m, 'fonte/m/index.html');
       for (const r of SUSPEITOS) if (r.test(m)) throw new Error(`fonte/m/index.html tem algo com cara de segredo (${r}); nada foi publicado`);
       writeFileSync('site/m/index.html', m);
     } else copyFileSync(`fonte/m/${arq}`, `site/m/${arq}`);
