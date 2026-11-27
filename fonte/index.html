@@ -692,6 +692,7 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
   function portalPronto(){ if (!botaoIni || !botaoIni.disabled) return; botaoIni.disabled = false; txtIni.textContent = 'Iniciar viagem'; try { botaoIni.focus({ preventScroll: true }); } catch (e) {} }
   function entrar(){
     if (!portalAberto) return; portalAberto = false;
+    window.__entrouEm = performance.now();   // the slow-device warning ignores the first seconds after this (GPU warm-up)
     portal.classList.add('saindo'); document.documentElement.style.overflow = '';
     if (window.__lenis) window.__lenis.start();
     window.scrollTo(0, 0);
@@ -1272,6 +1273,18 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
   var anosEl = document.getElementById('anos'), anosUnEl = document.getElementById('anosUn');
   var FRASES = ['Cada segundo aqui s\u00e3o d\u00e9cadas l\u00e1 fora.', 'Tudo evoluiu.', 'Tudo cresceu.', 'Quem n\u00e3o acompanhou, ficou para tr\u00e1s.', 'A Terra n\u00e3o \u00e9 mais a mesma.', 'Aqui, tudo j\u00e1 se foi.', 'Seja refer\u00eancia enquanto tudo ainda existir.'];
   var fraseEl = document.getElementById('fraseTempo'), fraseAtual = -2, fraseTimer = 0;
+  // Phrase slices of "Olhe para tras" in tt (same cut points as mostrarFrase below; the last phrase lasts until the scene
+  // starts to fade, tt 0.953 = s 10.40). Each slice must take at least 2.5 s of travel (2 s readable + the 0.3 s
+  // cross-fade + frame margin): the speed cap is the slice width in scenes divided by 2.5 s. The empty slice (0.6-0.72) has no cap.
+  // Seconds per slice, measured with the real browser (27/11): 2.5 s gave 1.9-2.0 s readable, so the middle ones get 2.7 s; the 1st (enters with the
+  // scene) and the 6th (right after the empty slice) need 2.8 s; the last one is the closing line and gets 3.4 s (~3 s).
+  var CORTES = [0, 0.17, 0.26, 0.34, 0.44, 0.6, 0.72, 0.79, 0.953], SEM_FRASE = 5, SEG_FRASE = [2.8, 2.7, 2.7, 2.7, 2.7, 0, 2.8, 3.4];
+  function limiteFrase(s){
+    var tt = (s - (N - 2 - 0.42)) / 0.86;
+    if (tt <= 0 || tt >= CORTES[CORTES.length - 1]) return 0;
+    for (var k = 0; k < CORTES.length - 1; k++) if (tt < CORTES[k + 1]) return k === SEM_FRASE ? 0 : (CORTES[k + 1] - CORTES[k]) * 0.86 / SEG_FRASE[k];
+    return 0;
+  }
   function mostrarFrase(i){
     if (!fraseEl || i === fraseAtual) return;
     fraseAtual = i; fraseEl.style.opacity = '0';
@@ -1391,7 +1404,10 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
     if (dtms > intervalo * 6) return;                 // a single hitch (tab switch, image decode) is not a trend
     media = media * 0.94 + dtms * 0.06; contagem++;
     if (performance.now() - ultimaTroca < 4000) return;
-    if (escala <= PISO && media > intervalo * 1.45) { lentoDesde = lentoDesde || performance.now(); if (performance.now() - lentoDesde > 8000 && avisoLento && avisoLento.hidden && !avisoMostrado) { avisoMostrado = true; avisoLento.hidden = false; setTimeout(function(){ avisoLento.hidden = true; }, 12000); } } else lentoDesde = 0;
+    // A freshly opened browser warms up its GPU in the first seconds after "Iniciar viagem" (owner's choice, 27/11: the
+    // warning appeared once, falsely, in 1 of 4 runs): slowness only counts toward the warning from 6 s after entering.
+    var aquecendo = performance.now() - (window.__entrouEm || 0) < 6000;
+    if (!aquecendo && escala <= PISO && media > intervalo * 1.45) { lentoDesde = lentoDesde || performance.now(); if (performance.now() - lentoDesde > 8000 && avisoLento && avisoLento.hidden && !avisoMostrado) { avisoMostrado = true; avisoLento.hidden = false; setTimeout(function(){ avisoLento.hidden = true; }, 12000); } } else lentoDesde = 0;
     var lento = media > intervalo * 1.45;
     var muitoLento = media > Math.max(intervalo * 1.45, 24);   // under the screen pixel only below ~41 fps (a 144 Hz screen at 80 fps stays sharp)
     if (muitoLento && escala <= 1.0001) lentoAbaixo = lentoAbaixo || agora; else if (!muitoLento) lentoAbaixo = 0;
@@ -1424,9 +1440,11 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--laranja); outline-o
       var noTras = sSuave > 9.45 && sSuave < 10.55, perto = sSuave > 7.5;
       var rampa = function(a, b, x){ return suave(Math.max(0, Math.min(1, (x - a) / (b - a)))); };
       var fora9 = mistura(0.4, 0.26, rampa(7.0, 8.0, sSuave)), naTerra = rampa(9.25, 9.6, sSuave) * (1 - rampa(10.4, 10.7, sSuave));
-      var lenta = (0.065 + 0.075 * Math.min(1, Math.abs(dif) / 0.5)) * (1 - 0.35 * rampa(10.2, 10.27, sSuave) * (1 - rampa(10.4, 10.45, sSuave)));
+      // Owner, 27/11: outside the phrases the slow passage runs at twice the old speed; inside "Olhe para tras" each of
+      // the 7 phrases stays readable for at least 2 s (limiteFrase), however fast the visitor scrolls.
+      var lenta = (0.13 + 0.15 * Math.min(1, Math.abs(dif) / 0.5)) * (1 - 0.35 * rampa(10.2, 10.27, sSuave) * (1 - rampa(10.4, 10.45, sSuave)));
       var lim = pulando ? 6 : mistura(fora9, lenta, naTerra) + 0.9 * Math.max(0, Math.abs(dif) - 2.2);
-      if (!pulando) { var ler = rampa(10.24, 10.27, sSuave) * (1 - rampa(10.40, 10.42, sSuave)); lim = mistura(lim, Math.min(lim, 0.042), ler); }
+      if (!pulando) { var capF = limiteFrase(sSuave); if (capF) lim = Math.min(lim, capF); }
       if (pulando && Math.abs(dif) < 0.02) pulando = false;
       sSuave += Math.max(-lim * dt, Math.min(lim * dt, mov));
       var pressa = 1 + 0.8 * (sSuave / (N - 1)) + 6 * mergulho * mergulho;
