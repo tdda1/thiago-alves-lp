@@ -146,8 +146,9 @@ details li{font-family:var(--display); font-weight:300; font-size:16px; line-hei
 .frase-fim{margin-top:14px; font-family:var(--largo); font-weight:200; font-size:clamp(21px, 6.2vw, 27px); line-height:1.35; letter-spacing:.05em; text-transform:uppercase}
 
 /* contato */
-.horizonte{position:relative; overflow:hidden; isolation:isolate; margin-top:84px}
-.horizonte .miolo{padding-top:110px; padding-bottom:calc(64px + env(safe-area-inset-bottom, 0px)); text-align:center}
+/* sem a imagem do túnel, o contato segue o ritmo das outras seções (AUD-233: sobravam ~200 px de preto acima dele) */
+.horizonte{position:relative}
+.horizonte .miolo{padding-top:84px; padding-bottom:calc(64px + env(safe-area-inset-bottom, 0px)); text-align:center}
 .pergunta{margin-top:16px; font-family:var(--largo); font-weight:200; text-transform:uppercase; font-size:clamp(25px, 7.4vw, 32px); line-height:1.25; letter-spacing:.06em}
 .pergunta em{font-style:normal; color:var(--laranja)}
 .horizonte .texto{margin-left:auto; margin-right:auto; max-width:30em}
