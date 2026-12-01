@@ -46,6 +46,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
   display:flex; align-items:center; justify-content:space-between; gap:10px; padding:0 7px 0 22px; border-radius:999px;
   background:rgba(13,13,13,.74); border:1px solid rgba(244,217,168,.16); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px)}
 .marca{font-family:var(--largo); font-weight:300; font-size:15px; letter-spacing:.34em; color:var(--laranja); text-decoration:none; padding:12px 0}
+.barra-lingua{min-height:44px; display:inline-flex; align-items:center; padding:0 10px; color:inherit; opacity:.78; text-decoration:none; font-family:var(--display); font-weight:600; font-size:13px; letter-spacing:.08em}
 .barra-acoes{display:flex; align-items:center; gap:6px}
 .barra-falar{min-height:44px; display:inline-flex; align-items:center; padding:0 16px; border-radius:999px; background:var(--ouro); color:#141414; text-decoration:none; font-family:var(--display); font-weight:600; font-size:13.5px}
 .menu-botao{width:44px; height:44px; display:grid; place-content:center; gap:7px; border:0; border-radius:50%; background:none; color:var(--texto); cursor:pointer; padding:0}
@@ -206,6 +207,7 @@ details li{font-family:var(--display); font-weight:300; font-size:16px; line-hei
 <header class="barra">
   <a class="marca" href="#inicio" aria-label="TALOS, voltar ao início">TALOS</a>
   <div class="barra-acoes">
+    <a class="barra-lingua" href="../en/m/" hreflang="en" lang="en" aria-label="English version">EN</a>
     <a class="barra-falar" href="#contato">Falar comigo</a>
     <button class="menu-botao" id="menuBotao" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir o menu"><span></span><span></span></button>
   </div>
